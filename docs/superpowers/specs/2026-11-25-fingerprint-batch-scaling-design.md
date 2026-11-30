@@ -12,16 +12,16 @@ Run the all-samples path of `fingerprint_gbcms_batch` (combine, then correlation
 
 Times below were measured on a Mac (single thread, local disk, synthetic data at 18,517 loci). The 50,000-sample figures are extrapolated.
 
-| Step | Today | Problem |
-|---|---|---|
-| `complete_FP_table.R`, reading samples | 104 ms/sample, about 90 min at 50,000 | `separate`, `merge` and `str_replace` run on each sample |
-| `complete_FP_table.R`, `rbind` in a loop | 130 s at 1,000; grows with samples² (about 90 h at 50,000) | each `rbind` copies the whole table built so far |
-| `plot_gbcm.R`, `cor(use = "pairwise.complete.obs")` | about 50 min at 10,000; about 21 h at 50,000 | single-threaded |
-| `plot_gbcm.R` and `unexpected_match_mismatch.R`, long format | fails above about 46,340 samples | n² rows exceeds R's 2^31 row limit |
-| `correlations.tab` written as text | about 45 GB at 50,000 | too large to write or to ingest |
-| heatmap PDF/HTML | 100M+ tiles, each with a tooltip | can't finish, and couldn't be read if it did |
-| `unexpected_match_mismatch.R:126` | per-row `apply()` builds the pair keys | hours at 10,000 |
-| subworkflow `combine(ch_patients).filter` | samples × patients channel items | memory in the Nextflow head job |
+| Step                                                         | Today                                                      | Problem                                                  |
+| ------------------------------------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------- |
+| `complete_FP_table.R`, reading samples                       | 104 ms/sample, about 90 min at 50,000                      | `separate`, `merge` and `str_replace` run on each sample |
+| `complete_FP_table.R`, `rbind` in a loop                     | 130 s at 1,000; grows with samples² (about 90 h at 50,000) | each `rbind` copies the whole table built so far         |
+| `plot_gbcm.R`, `cor(use = "pairwise.complete.obs")`          | about 50 min at 10,000; about 21 h at 50,000               | single-threaded                                          |
+| `plot_gbcm.R` and `unexpected_match_mismatch.R`, long format | fails above about 46,340 samples                           | n² rows exceeds R's 2^31 row limit                       |
+| `correlations.tab` written as text                           | about 45 GB at 50,000                                      | too large to write or to ingest                          |
+| heatmap PDF/HTML                                             | 100M+ tiles, each with a tooltip                           | can't finish, and couldn't be read if it did             |
+| `unexpected_match_mismatch.R:126`                            | per-row `apply()` builds the pair keys                     | hours at 10,000                                          |
+| subworkflow `combine(ch_patients).filter`                    | samples × patients channel items                           | memory in the Nextflow head job                          |
 
 On the same data, the matrix-multiplication form of pairwise-complete Pearson took 1–2 min extrapolated to 10,000 samples and matched `cor()` to 1.6e-14. Reading samples straight into a pre-allocated matrix took 16 ms/sample. The hand-off file between processes is not a bottleneck: re-reading it took 0.4–0.6 s at 1,000 samples.
 
@@ -48,7 +48,7 @@ Leaving every new option unset reproduces today's behaviour, apart from the chan
 - **New outputs:** `combine` writes `<id>_vaf.bin` and `<id>_samples.tsv`, and `correlation` writes `<id>_summary.tsv`.
 - **Last digit of `_correlations.tab`:** the matrix-multiplication method differs from `cor()` by about 1e-14. `write.table` prints 15 significant digits, so the last digit of some values changes and the snapshots need updating. `mislabels` rounds to 2 decimals first, so a flag changes only if a value sits exactly on a rounding edge.
 - **`mislabels` PDFs:** self-pairs are no longer counted, so the mismatch histogram and the "Pool Mean − SD" annotation change. The `.txt` tables don't change, because a self-pair correlates at 1.0 and can never be flagged.
-- **Pairs involving samples missing from the sample sheet:** today these become all-NA rows, which end up in the `.txt` outputs and turn the pool mean and SD into NA. They are now dropped. A test must confirm today's behaviour before the change.
+- **Empty sets:** with self-pairs gone, a group can have no same-patient pairs at all; 0.1.0 never hit that case because self-pairs were always there. In 0.2.0 an empty set gives a histogram of zero counts and no per-patient page, instead of an error.
 - **`complete_FP_table.R --depth_filter`:** now parsed as an integer. Today a value passed on the command line is compared as text, so `DP >= "20"` fails for a depth of 100. Runs using the default are unaffected.
 - **Version strings:**
   - `complete_FP_table.R` 0.2.0
@@ -73,19 +73,23 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
            MISLABELS   reads the matrices, or the pair list and summary
 ```
 
-`n` is the number of samples in the group after the `-f` pool filter.
+`n` is the number of samples in the group. With `-f`, the tables still cover every sample, as they do today. The filter only selects which samples are plotted, and `--max_heatmap_samples` counts those.
+
+**Unchanged and verified during planning:** 0.1.0 already leaves out pairs involving a sample missing from the sample sheet, because its `data.table` subsetting treats an NA condition as FALSE. 0.1.0 also orients and orders flagged pairs in a fixed way: `Sample2` is the name that sorts first in C (byte) order, and rows are sorted by `Sample2`, then `Sample1`, in that order. 0.2.0 keeps both behaviours.
 
 ## Component: `fingerprint/combine` (`complete_FP_table.R` 0.2.0)
 
-**Arguments:** today's arguments, plus `--threads N` (default 1). `--depth_filter` becomes an integer.
+**Arguments:** today's arguments, plus `--threads N` (default 1) and `--prefix` (default `batch`, which names the two new files). `--depth_filter` becomes an integer. Samples with no loci passing the filter are left out of all three outputs, as 0.1.0 leaves them out of the table.
 
 **Steps:**
+
 1. Read `input.tsv` and validate every row before reading any sample file:
    - the genome build is one of hg19, hg38, GRCh37 or GRCh38 (case-insensitive);
    - the file exists;
    - no sample ID is repeated.
 
    Report every problem at once and exit non-zero.
+
 2. Read the liftover map and build `Loci_hg19` / `Loci_hg38` as today. If either column has duplicates, stop with an error; the TRACE map is one-to-one at 18,517 rows.
 3. Sort the samples by `patient`, then `sample_id`, as today. This sets the column order.
 4. Allocate a loci × samples float64 matrix filled with NA. Rows follow the order `merge(hg19_hg38_mapper, wide, all.x = TRUE)` produces today.
@@ -98,6 +102,7 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
    - round VAFs to 5 decimals.
 
    Loci that fail the filter or are missing from the sample stay NA. The main process fills the VAF matrix and a matching genotype store.
+
 6. Write `<dp>DPfilter_ALL_FP.txt` byte-identical to today:
    - columns `Loci_hg19`, `Loci_hg38`, every `Genotype_<sample>`, then every `VAF_<sample>`;
    - numbers formatted per column as `apply(df, 2, as.character)` formats them today (`as.matrix` calls `format()` per column, padding to a common width and number of decimals);
@@ -107,6 +112,7 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 8. Write `<id>_samples.tsv` with columns `index, sample, patient, n_loci_passing`, in column order. `patient` is the value `combine` received, which is `meta.patient ?: meta.sample` in the subworkflow.
 
 **Module:**
+
 - New outputs `vaf_bin` and `samples_tsv`.
 - The script gets `--threads ${task.cpus}`.
 - The label stays `process_single`, and pipelines raise resources per alias.
@@ -118,14 +124,17 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 **Input:** `tuple val(meta), path(combined_fp_tsv), path(vaf_bin), path(samples_tsv)` and `val(filter_term)`. The script reads `vaf_bin` and `samples_tsv`. `combined_fp_tsv` stays an input so the interface remains readable, but the script doesn't parse it. The loci count is the file size divided by 8 × the sample count; the script stops if that doesn't divide exactly.
 
 **Arguments:**
+
 - `-t` becomes `--vaf_bin`, plus `--samples`.
 - `-o`, `-p`, `-f` and `-s` are kept.
 - New: `--max_heatmap_samples`, `--max_matrix_samples`, `--pair_floor` (default 0.195), `--binary_matrix` and `--threads`.
+- New, mainly for tests: `--block_size` (default 2000) and `--overview_max_px` (default 10000).
 - The limits default to unset, meaning no limit.
 
-**Pool filter (`-f`):** select the columns whose sample name matches `grepl(pool, name)` before computing anything, which is the same matching as today.
+**Pool filter (`-f`):** as today, the filter selects the plotted samples (`grepl(pool, name)`). The tables, summary and pair list cover every sample.
 
 **Correlation:**
+
 - Split the columns into blocks of about 2,000. For each block pair (bi ≤ bj), with `M` the 0/1 observed matrix and `Z` the values with NA set to 0:
   - `N = MᵢᵀMⱼ`
   - `Sx = ZᵢᵀMⱼ`
@@ -140,14 +149,16 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 - The module exports `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS` and `MKL_NUM_THREADS` as `task.cpus`.
 
 **Outputs, in order** (every table is written before any plot):
+
 1. **`<id>_summary.tsv`, always.** One row per category × bin.
    - **Category:** `same_patient`, `different_patient` or `self`, using the patients in `samples_tsv`.
    - **Bin:** `r` rounded to 2 decimals, from −1.00 to 1.00, or `NA`.
    - **Count:** each unordered pair once (i < j), with self-pairs counted only in `self`.
 
-   The header records `n_samples` and `n_loci`.
+   Two extra rows, with `category` set to `n_samples` and `n_loci`, carry those counts.
+
 2. **`_correlations.tab` and `_observations.tab`, when n ≤ `--max_matrix_samples`.** The full matrices, written with `write.table(..., sep = "\t")` as today.
-3. **`<id>_pairs.tsv.gz`, when n > `--max_matrix_samples`.** Columns are `Sample1 Sample2 Correlation Observation`, with i < j in column order and correlations written to 6 decimals. It holds every same-patient pair and any pair with `r ≥ --pair_floor`, streamed block by block.
+3. **`<id>_pairs.tsv.gz`, when n > `--max_matrix_samples`.** Columns are `Sample1 Sample2 Correlation Observation`, with i < j in column order and correlations written to 15 significant digits. That is `fwrite`'s default and the precision `write.table` uses for the matrices, so `mislabels` rounds the same values in both modes. It holds every same-patient pair and any pair with `r ≥ --pair_floor`, streamed block by block.
 4. **`<id>_correlations.f32` and `<id>_observations.u16`, when `--binary_matrix` is set.** Correlations are little-endian float32 with NaN for NA; observations are uint16 (they can't exceed 18,517). Both are column-major in `samples_tsv` order and written block by block.
 5. **`<id>_<type>.pdf` and `.html`, when n ≤ `--max_heatmap_samples` and n ≤ `--max_matrix_samples`.** Today's plots, drawn from today's long-format data.
 6. **`<id>_overview.png`, otherwise.** Same viridis scale (−1 to 1, `direction = -1`), NA in grey, and a title with the group and loci count.
@@ -156,6 +167,7 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
    - It is built block by block, so the full matrix is never held.
 
 **Module:**
+
 - New outputs `summary_tsv`, `pairs_tsv`, `overview_png` and `binary_matrix`.
 - Every output not produced at all sizes is `optional: true`, including `heatmap_pdf`, `heatmap_html`, `correlations_tab` and `observations_tab`.
 - The version string is corrected.
@@ -165,9 +177,10 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 
 **Input:** `tuple val(meta), path(summary_tsv), path(correlations_tab), path(observations_tab), path(pairs_tsv)` and `path(sample_sheet)`. An input that doesn't apply is passed as `[]`. The script needs either both matrices or the pair list, and stops if it gets neither or both.
 
-**Arguments:** new `-s/--summary`, `-p/--pairs` and `--max_scatter_samples` (unset means no limit). `-r`, `-o`, `-i`, `-c` and `-n` are kept.
+**Arguments:** new `-s/--summary` (required with `--pairs`; in matrix mode the group size comes from the matrix), `-p/--pairs` and `--max_scatter_samples` (unset means no limit). `-r`, `-o`, `-i`, `-c` and `-n` are kept. For each set, the script writes one line to stderr giving the pair count, pool mean and SD, and interval counts, so tests can compare the two modes without reading PDFs.
 
 **Matrix mode:**
+
 - Build the pair table from the upper triangle (i < j) of the two matrices. This replaces the `melt` of both triangles and the `apply()` key loop.
 - Self-pairs are dropped.
 - Join the sample sheet as today (patients padded with `str_pad` to 8 characters, donor status).
@@ -175,11 +188,13 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 - The histograms and pool mean and SD are computed from this table, as today.
 
 **Pair-list mode:**
+
 - Flagged pairs come from `pairs.tsv.gz`, with the same join and flagging rules.
 - The histograms and pool mean and SD come from the `same_patient` and `different_patient` bins in `summary.tsv`. Self-pairs are ignored.
 - Known difference: a sample without a patient counts as its own patient in the summary, so its pairs appear in the different-patient histogram. It is missing from the sample sheet, so it never appears in the tables.
 
 **Both modes:**
+
 - Cutoffs, `Loci_Status`, `Donor_Status` and the `.txt` columns are unchanged.
 - The overall and per-patient scatter pages are drawn only when the group is at or below `--max_scatter_samples` and every pair the page shows is available. In pair-list mode, the match scatter is therefore never drawn; the mismatch scatter follows the scatter limit.
 - Threshold lines and labels are drawn once, from constants, instead of once per row.
@@ -198,12 +213,12 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 - **Module copies:** update the three modules and the subworkflow from this branch with `nf-core modules update` / `nf-core subworkflows update`, which also refreshes `modules.json`.
 - **New parameters** in `nextflow.config` and `nextflow_schema.json`:
 
-  | Parameter | Default |
-  |---|---|
-  | `max_heatmap_samples` | 500 |
-  | `max_matrix_samples` | 10000 |
-  | `max_scatter_samples` | 500 |
-  | `binary_matrix` | false |
+  | Parameter             | Default |
+  | --------------------- | ------- |
+  | `max_heatmap_samples` | 500     |
+  | `max_matrix_samples`  | 10000   |
+  | `max_scatter_samples` | 500     |
+  | `binary_matrix`       | false   |
 
 - **`conf/modules.config`:**
   - `ext.args` for `FINGERPRINT_COMBINE_ALL|POOLS|PATIENTS` passes `--threads`.
@@ -222,7 +237,7 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
    - `vaf_bin` must equal the VAF columns of the text table.
 3. **Correlation accuracy:** against `cor(use = "pairwise.complete.obs")` on synthetic data, the maximum absolute difference is < 1e-12, including zero-variance samples, pairs with fewer than 2 shared loci and samples that are entirely NA. The observations must be identical.
 4. **Same flags in both modes:** on one dataset, `mislabels` output from matrix mode and from pair-list mode (forced by `--max_matrix_samples 2`) must match exactly. The `.txt` files must be identical, and the histogram counts and pool mean and SD must be equal.
-5. **Today's behaviour, pinned before changing it:** a test shows that a sample missing from the sample sheet produces all-NA rows with the current script. The new script drops them.
+5. **`mislabels` characterization:** on synthetic matrices, including a sample missing from the sheet and names that sort differently in C order than in locale order, 0.2.0's `.txt` files must match 0.1.0's byte for byte.
 6. **nf-test:**
    - keep each component's existing tests;
    - add a large-cohort test per module, with the limits set low in the test `nextflow.config`, so the PNG, pair list, summary and binary branches all run;
