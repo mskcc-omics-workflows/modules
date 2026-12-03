@@ -83,12 +83,15 @@ r <- run(BIN$combine, c("-i", input, "-l", file.path(hd, "mapper.tsv"), "-d", "2
 w <- fread(file.path(hw, "20DPfilter_ALL_FP.txt"), sep = "\t", na.strings = "NA")
 check("depth 100 locus kept with -d 20", r$status == 0 && !is.na(w$VAF_H1[match(locus, w$Loci_hg19)]))
 
-# A corrupt fingerprint file stops the run.
+# A corrupt fingerprint file stops the run, read in the main process (-t 1)
+# or in a forked worker (-t 2, the try-error path).
 cd <- new_dir("combine_corrupt")
 input <- make_fp_set(cd, c("A", "B", "C"), c("p", "p", "q"), seed = 10L)
 fwrite(data.table(a = "1:5", b = "x"), file.path(cd, "fp_2.tsv"), sep = "\t")
-r <- run(BIN$combine, c("-i", input, "-l", file.path(cd, "mapper.tsv")), wd = cd)
-check("a corrupt fingerprint file exits non-zero", r$status != 0)
+for (t in c("1", "2")) {
+    r <- run(BIN$combine, c("-i", input, "-l", file.path(cd, "mapper.tsv"), "-t", t), wd = cd)
+    check(paste("a corrupt fingerprint file exits non-zero with -t", t), r$status != 0)
+}
 
 # --depth_filter is an integer now: passing the default explicitly changes nothing.
 dd <- new_dir("combine_depth")
