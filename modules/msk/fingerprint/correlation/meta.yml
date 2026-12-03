@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "fingerprint_correlation"
-description: "Generate fingerprint correlation heatmaps and tables from a combined fingerprint table"
+description: "Generate fingerprint correlation tables, summaries and plots from the binary VAF matrix FINGERPRINT_COMBINE writes"
 keywords:
   - fingerprint
   - correlation
@@ -8,7 +8,7 @@ keywords:
   - heatmap
 tools:
   - "plot_gbcm.R":
-      description: "In-house R script for fingerprint correlation plotting"
+      description: "In-house R script for fingerprint correlations and plots"
       homepage: ""
       documentation: ""
       tool_dev_url: ""
@@ -24,38 +24,86 @@ input:
           e.g. `[ id:'pool1' ]`
     - combined_fp_tsv:
         type: file
-        description: Combined fingerprint TSV from FINGERPRINT_COMBINE
+        description: Combined fingerprint TSV from FINGERPRINT_COMBINE (staged, not read)
         pattern: "*DPfilter_ALL_FP.txt"
+    - vaf_bin:
+        type: file
+        description: Binary VAF matrix from FINGERPRINT_COMBINE
+        pattern: "*_vaf.bin"
+    - samples_tsv:
+        type: file
+        description: Sample table from FINGERPRINT_COMBINE (column order and patients)
+        pattern: "*_samples.tsv"
   - - filter_term:
         type: string
-        description: Optional filter term to create pool-level plots
+        description: Optional filter term to create pool-level plots. Tables still cover every sample.
 output:
-  heatmap_pdf:
+  summary_tsv:
     - - meta:
           type: map
           description: |
             Groovy Map containing sample information
+      - "*_summary.tsv":
+          type: file
+          description: |
+            Counts of correlations rounded to 2 decimals (bins -1.00 to 1.00 and NA)
+            for same-patient, different-patient and self pairs, plus n_samples and
+            n_loci rows. Always written.
+  heatmap_pdf:
+    - - meta:
+          type: map
       - "*.pdf":
           type: file
-          description: PDF heatmap of fingerprint correlations
+          description: PDF heatmap, written when at most --max_heatmap_samples samples are plotted
   heatmap_html:
     - - meta:
           type: map
       - "*.html":
           type: file
-          description: Interactive HTML heatmap
+          description: Interactive HTML heatmap, written with the PDF
+  heatmap_html_bundle_files:
+    - - meta:
+          type: map
+      - "${prefix}*_files":
+          type: directory
+          description: Supporting files for the HTML heatmap when it is not self-contained
+  overview_png:
+    - - meta:
+          type: map
+      - "*_overview.png":
+          type: file
+          description: |
+            Cohort overview drawn instead of the heatmap: one pixel per sample up to
+            10,000 samples, otherwise the highest correlation per block of samples
   observations_tab:
     - - meta:
           type: map
       - "*_observations.tab":
           type: file
-          description: Table of loci overlap observations
+          description: Loci overlap matrix, written when the group has at most --max_matrix_samples samples
   correlations_tab:
     - - meta:
           type: map
       - "*_correlations.tab":
           type: file
-          description: Table of pairwise correlations
+          description: Correlation matrix, written when the group has at most --max_matrix_samples samples
+  pairs_tsv:
+    - - meta:
+          type: map
+      - "*_pairs.tsv.gz":
+          type: file
+          description: |
+            Above --max_matrix_samples: every same-patient pair and every pair with a
+            correlation of at least --pair_floor (Sample1, Sample2, Correlation, Observation)
+  binary_matrix:
+    - - meta:
+          type: map
+      - "*_correlations.f32":
+          type: file
+          description: Correlation matrix as little-endian float32, column-major, NaN for NA (with --binary_matrix)
+      - "*_observations.u16":
+          type: file
+          description: Loci overlap matrix as little-endian uint16, column-major (with --binary_matrix)
   versions_correlation:
     - - ${task.process}:
           type: string
@@ -63,9 +111,9 @@ output:
       - plot_gbcm.R:
           type: string
           description: The name of the tool
-      - 0.1.0:
-          type: eval
-          description: The expression to obtain the version of the tool
+      - 0.3.0:
+          type: string
+          description: Version of the custom script
 authors:
   - "@anoronh4"
 maintainers:

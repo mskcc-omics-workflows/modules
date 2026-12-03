@@ -19,16 +19,24 @@
             ],
             [
                 [
+                    {
+                        "id": "thispool"
+                    },
+                    "thispool_summary.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
                     "FINGERPRINT_CORRELATION",
                     "plot_gbcm.R",
-                    "0.1.0"
+                    "0.3.0"
                 ]
             ]
         ],
-        "timestamp": "2026-03-31T11:51:06.685431978",
+        "timestamp": "2026-12-03T15:27:39.317285",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.01.1"
+            "nextflow": "25.10.4"
         }
     },
     "sarscov2 - bam": {
@@ -51,16 +59,61 @@
             ],
             [
                 [
+                    {
+                        "id": null
+                    },
+                    "batch_summary.tsv:md5,d73f62854651caf86c1d0513f63f18e0"
+                ]
+            ],
+            [
+                [
                     "FINGERPRINT_CORRELATION",
                     "plot_gbcm.R",
-                    "0.1.0"
+                    "0.3.0"
                 ]
             ]
         ],
-        "timestamp": "2026-03-31T11:51:01.173687804",
+        "timestamp": "2026-12-03T15:25:33.315512",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.01.1"
+            "nextflow": "25.10.4"
+        }
+    },
+    "sarscov2 - bam - large cohort settings": {
+        "content": [
+            [
+                "Sample1\tSample2\tCorrelation\tObservation",
+                "test\ttest2\t1\t9"
+            ],
+            [
+                [
+                    {
+                        "id": null
+                    },
+                    "batch_summary.tsv:md5,d73f62854651caf86c1d0513f63f18e0"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": null
+                    },
+                    "batch_correlations.f32:md5,cf47ecb9bc3fb05f137c4157807b304d",
+                    "batch_observations.u16:md5,4ade18be7f7bf69ef1bb806f94177311"
+                ]
+            ],
+            [
+                [
+                    "FINGERPRINT_CORRELATION",
+                    "plot_gbcm.R",
+                    "0.3.0"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-03T15:26:07.589047",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "25.10.4"
         }
     }
 }

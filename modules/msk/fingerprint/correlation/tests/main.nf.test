@@ -54,7 +54,6 @@ nextflow_process {
                     """
                     input[0] = FINGERPRINT_VCFPARSER.out.tsv
                         .map{ meta, tsv ->
-                            def meta2 = [id:meta.pool]
                             [[id:meta.pool], tsv, meta.id, "hg19", "default"]
                         }.groupTuple(by:[0])
                     input[1] = file("$baseDir/modules/msk/fingerprint/combine/tests/loci_mapping.tsv", checkIfExists:true)
@@ -66,7 +65,9 @@ nextflow_process {
             process {
                 """
                 input[0] = FINGERPRINT_COMBINE.out.combined_fp_tsv
-		input[1] = ""
+                    .join(FINGERPRINT_COMBINE.out.vaf_bin)
+                    .join(FINGERPRINT_COMBINE.out.samples_tsv)
+                input[1] = ""
                 """
             }
         }
@@ -74,9 +75,94 @@ nextflow_process {
         then {
             assert process.success
             assertAll(
+                { assert path(process.out.observations_tab[0][1]).md5 == "858d6d115a4da81652bb98dcc8b8077f" },
+                { assert process.out.heatmap_pdf.size() == 1 },
+                { assert process.out.overview_png == [] },
+                { assert process.out.pairs_tsv == [] },
                 { assert snapshot(
                     process.out.correlations_tab,
                     process.out.observations_tab,
+                    process.out.summary_tsv,
+                    process.out.versions_correlation
+                ).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - bam - large cohort settings") {
+        setup {
+            run("GBCMS"){
+                script "../../../gbcms/main.nf"
+                process {
+                    """
+                    input[0] = Channel.of(
+                                [
+                                    [ id:'test', sample:'test' ], // meta map
+                                    file(params.test_data['sarscov2']['illumina']['test_single_end_sorted_bam'], checkIfExists: true),
+                                    file(params.test_data['sarscov2']['illumina']['test_single_end_sorted_bam_bai'], checkIfExists: true),
+                                    file(params.test_data['sarscov2']['illumina']['test_vcf'], checkIfExists: true),
+                                    "variant_file.vcf"
+                                ],
+                                [
+                                    [ id:'test2', sample:'test2' ], // meta map
+                                    file(params.test_data['sarscov2']['illumina']['test_single_end_sorted_bam'], checkIfExists: true),
+                                    file(params.test_data['sarscov2']['illumina']['test_single_end_sorted_bam_bai'], checkIfExists: true),
+                                    file(params.test_data['sarscov2']['illumina']['test_vcf'], checkIfExists: true),
+                                    "variant_file.vcf"
+                                ],
+                    )
+                    input[1] = file(params.test_data['sarscov2']['genome']['genome_fasta'], checkIfExists: true)
+                    input[2] = file(params.test_data['sarscov2']['genome']['genome_fasta_fai'], checkIfExists: true)
+                    """
+                }
+            }
+            run("FINGERPRINT_VCFPARSER"){
+                script "../../vcfparser/main.nf"
+                process {
+                    """
+                    input[0] = GBCMS.out.variant_file
+                    """
+                }
+            }
+            run("FINGERPRINT_COMBINE"){
+                script "../../combine/main.nf"
+                process {
+                    """
+                    input[0] = FINGERPRINT_VCFPARSER.out.tsv
+                        .map{ meta, tsv ->
+                            [[id:meta.pool], tsv, meta.id, "hg19", "default"]
+                        }.groupTuple(by:[0])
+                    input[1] = file("$baseDir/modules/msk/fingerprint/combine/tests/loci_mapping.tsv", checkIfExists:true)
+                    """
+                }
+            }
+        }
+        when {
+            params {
+                fp_large = true
+            }
+            process {
+                """
+                input[0] = FINGERPRINT_COMBINE.out.combined_fp_tsv
+                    .join(FINGERPRINT_COMBINE.out.vaf_bin)
+                    .join(FINGERPRINT_COMBINE.out.samples_tsv)
+                input[1] = ""
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            assertAll(
+                { assert process.out.correlations_tab == [] },
+                { assert process.out.observations_tab == [] },
+                { assert process.out.heatmap_pdf == [] },
+                { assert process.out.overview_png.size() == 1 },
+                { assert snapshot(
+                    path(process.out.pairs_tsv[0][1]).linesGzip,
+                    process.out.summary_tsv,
+                    process.out.binary_matrix,
                     process.out.versions_correlation
                 ).match() }
             )
@@ -91,8 +177,13 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [[id:'thispool'], file("$baseDir/modules/msk/fingerprint/combine/tests/loci_mapping.tsv", checkIfExists:true)]
-		input[1] = ""
+                input[0] = [
+                    [id:'thispool'],
+                    file("$baseDir/modules/msk/fingerprint/combine/tests/loci_mapping.tsv", checkIfExists:true),
+                    file("$baseDir/modules/msk/fingerprint/combine/tests/main.nf.test", checkIfExists:true),
+                    file("$baseDir/modules/msk/fingerprint/combine/tests/nextflow.config", checkIfExists:true)
+                ]
+                input[1] = ""
                 """
             }
         }
@@ -103,6 +194,7 @@ nextflow_process {
                 { assert snapshot(
                     process.out.correlations_tab,
                     process.out.observations_tab,
+                    process.out.summary_tsv,
                     process.out.versions_correlation
                 ).match() }
             )
