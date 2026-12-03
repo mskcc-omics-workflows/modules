@@ -15,13 +15,16 @@ process FINGERPRINT_COMBINE {
 
     output:
     tuple val(meta), path("*DPfilter_ALL_FP.txt")                      , emit: combined_fp_tsv
-    tuple val("${task.process}"), val('complete_FP_table.R'), val('0.1.0'), emit: versions_combine, topic: versions
+    tuple val(meta), path("*_vaf.bin")                                 , emit: vaf_bin
+    tuple val(meta), path("*_samples.tsv")                             , emit: samples_tsv
+    tuple val("${task.process}"), val('complete_FP_table.R'), val('0.2.0'), emit: versions_combine, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
 
     script:
     def args = task.ext.args ?: ''
+    def prefix = task.ext.prefix ?: "${meta.id ?: 'batch'}"
     """
     declare -a fp_tsv_list
     declare -a sample_list
@@ -43,15 +46,20 @@ process FINGERPRINT_COMBINE {
     complete_FP_table.R \\
         -i input.tsv \\
         -l $liftover_loci_mapping \\
+        -p ${prefix} \\
+        -t ${task.cpus} \\
         $args
     """
 
     stub:
     def args = task.ext.args ?: ''
+    def prefix = task.ext.prefix ?: "${meta.id ?: 'batch'}"
 
     """
     echo $args
 
     touch XDPfilter_ALL_FP.txt
+    touch ${prefix}_vaf.bin
+    touch ${prefix}_samples.tsv
     """
 }

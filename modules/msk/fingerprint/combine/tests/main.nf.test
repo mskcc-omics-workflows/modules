@@ -67,6 +67,9 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
+                { assert path(process.out.combined_fp_tsv[0][1]).md5 == "66113c255cf1f52e27802183764a406d" },
+                { assert process.out.vaf_bin.size() == 1 },
+                { assert process.out.samples_tsv.size() == 1 },
                 { assert snapshot(process.out).match() }
             )
         }

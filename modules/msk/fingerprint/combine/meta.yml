@@ -2,7 +2,8 @@
 name: "fingerprint_combine"
 description: |
   A module to combine multiple fingerprint TSV files into a single comprehensive
-  table, with optional liftover of loci coordinates.
+  table, with optional liftover of loci coordinates. It also writes the VAFs as a
+  binary matrix, with a sample table, for FINGERPRINT_CORRELATION.
 keywords:
   - fingerprint
   - qc
@@ -34,6 +35,11 @@ input:
         description:
           Genome build (e.g., hg19, hg38) corresponding to each fingerprint
           TSV file.
+    - patient:
+        type: string
+        description: |
+          Patient identifier for each fingerprint TSV file. It sets the column
+          order (patient, then sample) and is written to the sample table.
   - - liftover_loci_mapping:
         type: file
         description: |
@@ -55,6 +61,33 @@ output:
           pattern: "*DPfilter_ALL_FP.txt"
           ontologies:
             - edam: http://edamontology.org/format_3750 # TSV
+  vaf_bin:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - "*_vaf.bin":
+          type: file
+          description: |
+            VAFs as a loci x samples matrix of little-endian float64 values,
+            column-major, rows in the same order as the wide table, NA where a
+            locus failed the depth filter or is missing.
+          pattern: "*_vaf.bin"
+  samples_tsv:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - "*_samples.tsv":
+          type: file
+          description: |
+            One row per column of the binary matrix, with columns index, sample,
+            patient and n_loci_passing.
+          pattern: "*_samples.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   versions_combine:
     - - ${task.process}:
           type: string
@@ -62,7 +95,7 @@ output:
       - complete_FP_table.R:
           type: string
           description: The name of the tool
-      - 0.1.0:
+      - 0.2.0:
           type: string
           description: Version of the custom script
 authors:

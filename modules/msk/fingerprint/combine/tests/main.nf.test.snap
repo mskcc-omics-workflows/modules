@@ -12,9 +12,25 @@
                 ],
                 "1": [
                     [
+                        {
+                            "id": "testsample"
+                        },
+                        "testsample_vaf.bin:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "testsample"
+                        },
+                        "testsample_samples.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
                         "FINGERPRINT_COMBINE",
                         "complete_FP_table.R",
-                        "0.1.0"
+                        "0.2.0"
                     ]
                 ],
                 "combined_fp_tsv": [
@@ -25,19 +41,35 @@
                         "XDPfilter_ALL_FP.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
+                "samples_tsv": [
+                    [
+                        {
+                            "id": "testsample"
+                        },
+                        "testsample_samples.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "vaf_bin": [
+                    [
+                        {
+                            "id": "testsample"
+                        },
+                        "testsample_vaf.bin:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
                 "versions_combine": [
                     [
                         "FINGERPRINT_COMBINE",
                         "complete_FP_table.R",
-                        "0.1.0"
+                        "0.2.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-03-31T11:50:45.066162946",
+        "timestamp": "2026-12-03T11:36:54.042123",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.01.1"
+            "nextflow": "25.10.4"
         }
     },
     "sarscov2 - bam": {
@@ -53,9 +85,25 @@
                 ],
                 "1": [
                     [
+                        {
+                            "id": "mypool"
+                        },
+                        "mypool_vaf.bin:md5,45971d4e3a47775bb5a7260bb5ea3c36"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "mypool"
+                        },
+                        "mypool_samples.tsv:md5,7e088affe40e4d6879af453c5af4b027"
+                    ]
+                ],
+                "3": [
+                    [
                         "FINGERPRINT_COMBINE",
                         "complete_FP_table.R",
-                        "0.1.0"
+                        "0.2.0"
                     ]
                 ],
                 "combined_fp_tsv": [
@@ -66,19 +114,35 @@
                         "0DPfilter_ALL_FP.txt:md5,66113c255cf1f52e27802183764a406d"
                     ]
                 ],
+                "samples_tsv": [
+                    [
+                        {
+                            "id": "mypool"
+                        },
+                        "mypool_samples.tsv:md5,7e088affe40e4d6879af453c5af4b027"
+                    ]
+                ],
+                "vaf_bin": [
+                    [
+                        {
+                            "id": "mypool"
+                        },
+                        "mypool_vaf.bin:md5,45971d4e3a47775bb5a7260bb5ea3c36"
+                    ]
+                ],
                 "versions_combine": [
                     [
                         "FINGERPRINT_COMBINE",
                         "complete_FP_table.R",
-                        "0.1.0"
+                        "0.2.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-03-31T11:50:39.126837772",
+        "timestamp": "2026-12-03T11:36:49.478324",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.01.1"
+            "nextflow": "25.10.4"
         }
     }
 }
