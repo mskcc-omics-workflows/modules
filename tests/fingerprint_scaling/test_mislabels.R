@@ -111,6 +111,136 @@ check("a group with no same-patient pairs runs", re$status == 0)
 check("its mismatch table is the header only", length(readLines(file.path(empty, "e_unexpected_mismatch.txt"))) == 1)
 check("its mismatch PDF exists", pdf_pages(file.path(empty, "e_unexpected_mismatch.pdf")) >= 1)
 
+# 0.1.0 byte-identity with donors. 0.1.0 reads is_donor with read.csv, which makes a
+# column of only true/false a logical (so no donor is ever found); a third value
+# keeps it as text, so "true" is really matched.
+donor_flags <- ifelse(seq_along(s) %% 3 == 0, "true", "unknown")
+write_sheet(file.path(many, "donor_sheet.csv"), s, paste0("q", seq_along(s) %% 4), donor_flags)
+dn <- compare_with_reference("donor", many, "m", file.path(many, "donor_sheet.csv"))
+check("donor case: Donor Present is reported", any(grepl("Donor Present", readLines(file.path(dn$new, "donor_unexpected_match.txt")))))
+
+# Numeric-looking sample names keep their zeros. 0.1.0 fails on these, so there is no reference run.
+num <- new_dir("mis_numeric")
+s <- c("010", "002", "a1", "b1")
+r <- matrix(0.05, 4, 4, dimnames = list(s, s)); diag(r) <- 1
+r["010", "002"] <- r["002", "010"] <- 0.90
+r["010", "a1"] <- r["a1", "010"] <- 0.20
+write_matrices(num, "n", r, matrix(80, 4, 4, dimnames = dimnames(r)))
+write_sheet(file.path(num, "sheet.csv"), s, c("7", "8", "7", "8"))
+rn <- run(BIN$mislabels, c("-r", "n", "-o", num, "-i", file.path(num, "sheet.csv"),
+                           "-c", file.path(num, "n_correlations.tab"), "-n", file.path(num, "n_observations.tab")))
+check("numeric-looking names: runs", rn$status == 0)
+check("numeric-looking names: 010 and 002 are in the match table",
+      any(grepl("^010\t002\t|^002\t010\t", readLines(file.path(num, "n_unexpected_match.txt")))))
+check("numeric-looking names: 010 is in the mismatch table",
+      any(grepl("010", readLines(file.path(num, "n_unexpected_mismatch.txt")))))
+
+# Pair mode with a sample missing from the sheet: no crash, the sample is absent, and
+# matrix mode gives the same tables.
+gone <- "smp04"
+keep <- names_eq != gone
+write_sheet(file.path(eq, "sheet_missing.csv"), names_eq[keep], pats_eq[keep])
+miss_p <- new_dir("mis_miss_pair"); miss_m <- new_dir("mis_miss_matrix")
+mp <- run(BIN$mislabels, c("-r", "eq", "-o", miss_p, "-i", file.path(eq, "sheet_missing.csv"),
+                           "-p", file.path(pair_w, "eq_pairs.tsv.gz"), "-s", file.path(pair_w, "eq_summary.tsv")))
+mx <- run(BIN$mislabels, c("-r", "eq", "-o", miss_m, "-i", file.path(eq, "sheet_missing.csv"),
+                           "-c", file.path(full_w, "eq_correlations.tab"), "-n", file.path(full_w, "eq_observations.tab")))
+check("pair mode with a sample missing from the sheet runs", mp$status == 0 && mx$status == 0)
+check("the missing sample is in neither table",
+      !any(grepl(gone, c(readLines(file.path(miss_p, "eq_unexpected_match.txt")), readLines(file.path(miss_p, "eq_unexpected_mismatch.txt"))))))
+check("the missing samples are counted in a message", any(grepl("1 of 24 samples are missing", mp$output)))
+check("matrix and pair mode give the same tables with a missing sample",
+      same_bytes(file.path(miss_p, "eq_unexpected_match.txt"), file.path(miss_m, "eq_unexpected_match.txt")) &&
+      same_bytes(file.path(miss_p, "eq_unexpected_mismatch.txt"), file.path(miss_m, "eq_unexpected_mismatch.txt")))
+
+# Scatter limit in pair mode, and the boundary: a group exactly at the limit is drawn.
+lp_w <- new_dir("mis_limit_pair")
+lp <- run(BIN$mislabels, c("-r", "eq", "-o", lp_w, "-i", file.path(eq, "sheet.csv"),
+                           "-p", file.path(pair_w, "eq_pairs.tsv.gz"), "-s", file.path(pair_w, "eq_summary.tsv"),
+                           "--max_scatter_samples", "3"))
+check("pair mode, scatter limit below n: 1-page PDFs", lp$status == 0 &&
+      pdf_pages(file.path(lp_w, "eq_unexpected_match.pdf")) == 1 && pdf_pages(file.path(lp_w, "eq_unexpected_mismatch.pdf")) == 1)
+bm_w <- new_dir("mis_boundary_matrix"); bp_w <- new_dir("mis_boundary_pair")
+bm <- run(BIN$mislabels, c("-r", "eq", "-o", bm_w, "-i", file.path(eq, "sheet.csv"),
+                           "-c", file.path(full_w, "eq_correlations.tab"), "-n", file.path(full_w, "eq_observations.tab"),
+                           "--max_scatter_samples", as.character(n)))
+bp <- run(BIN$mislabels, c("-r", "eq", "-o", bp_w, "-i", file.path(eq, "sheet.csv"),
+                           "-p", file.path(pair_w, "eq_pairs.tsv.gz"), "-s", file.path(pair_w, "eq_summary.tsv"),
+                           "--max_scatter_samples", as.character(n)))
+check("limit equal to n: matrix mode draws both scatter pages", bm$status == 0 &&
+      pdf_pages(file.path(bm_w, "eq_unexpected_match.pdf")) == 3 && pdf_pages(file.path(bm_w, "eq_unexpected_mismatch.pdf")) == 3)
+check("limit equal to n: pair mode draws the mismatch scatter pages", bp$status == 0 &&
+      pdf_pages(file.path(bp_w, "eq_unexpected_mismatch.pdf")) == 3)
+lo_w <- new_dir("mis_boundary_below")
+lo <- run(BIN$mislabels, c("-r", "eq", "-o", lo_w, "-i", file.path(eq, "sheet.csv"),
+                           "-c", file.path(full_w, "eq_correlations.tab"), "-n", file.path(full_w, "eq_observations.tab"),
+                           "--max_scatter_samples", as.character(n - 1)))
+check("limit one below n: histogram-only PDFs", lo$status == 0 &&
+      pdf_pages(file.path(lo_w, "eq_unexpected_match.pdf")) == 1 && pdf_pages(file.path(lo_w, "eq_unexpected_mismatch.pdf")) == 1)
+
+# An empty pair list (header only) runs and writes header-only tables.
+ep_w <- new_dir("mis_empty_pairlist")
+empty_pairs <- file.path(ep_w, "none_pairs.tsv.gz")
+con <- gzfile(empty_pairs, "w"); writeLines("Sample1\tSample2\tCorrelation\tObservation", con); close(con)
+ep <- run(BIN$mislabels, c("-r", "none", "-o", ep_w, "-i", file.path(eq, "sheet.csv"),
+                           "-p", empty_pairs, "-s", file.path(pair_w, "eq_summary.tsv")))
+check("an empty pair list runs", ep$status == 0)
+check("an empty pair list writes header-only tables",
+      length(readLines(file.path(ep_w, "none_unexpected_match.txt"))) == 1 &&
+      length(readLines(file.path(ep_w, "none_unexpected_mismatch.txt"))) == 1)
+
+# A summary without an n_samples row stops before anything is written.
+ns_w <- new_dir("mis_no_nsamples")
+sm <- fread(file.path(pair_w, "eq_summary.tsv"), sep = "\t", colClasses = "character", na.strings = "")
+fwrite(sm[category != "n_samples"], file.path(ns_w, "bad_summary.tsv"), sep = "\t")
+ns <- run(BIN$mislabels, c("-r", "ns", "-o", ns_w, "-i", file.path(eq, "sheet.csv"),
+                           "-p", file.path(pair_w, "eq_pairs.tsv.gz"), "-s", file.path(ns_w, "bad_summary.tsv")))
+check("a summary without n_samples exits non-zero", ns$status != 0)
+check("and writes nothing", !file.exists(file.path(ns_w, "ns_unexpected_match.txt")) && !file.exists(file.path(ns_w, "ns_unexpected_match.pdf")))
+
+# Scale: 2,000 samples in matrix mode. The scatter pages are skipped (--max_scatter_samples)
+# because 2 million points per page is not what this checks. The .txt tables must be
+# identical in matrix and pair mode, and identical to 0.1.0 on the same matrices.
+set.seed(9)
+n_big <- 2000L
+n_loci <- 300L
+n_pat <- n_big / 2
+base <- matrix(runif(n_loci * n_pat), n_loci)
+base[, 2 * (1:20)] <- base[, 2 * (1:20) - 1]  # 20 patients share a genotype with their neighbour
+Xb <- base[, rep(seq_len(n_pat), each = 2)] + matrix(rnorm(n_loci * n_big, sd = 0.05), n_loci)
+Xb <- pmin(pmax(Xb, 0), 1)
+Xb[sample(length(Xb), 2000)] <- NA
+names_big <- sprintf("smp%04d", seq_len(n_big))
+pats_big <- rep(sprintf("pt%04d", seq_len(n_pat)), each = 2)
+big <- new_dir("mis_scale_in")
+write_vaf_input(big, Xb, names_big, pats_big)
+write_sheet(file.path(big, "sheet.csv"), names_big, pats_big)
+big_in <- c("--vaf_bin", file.path(big, "in_vaf.bin"), "--samples", file.path(big, "in_samples.tsv"), "--block_size", "500")
+bf_w <- new_dir("mis_scale_full"); bpl_w <- new_dir("mis_scale_pairs")
+check("scale: correlation, full mode", run(BIN$correlation, c(big_in, "-o", bf_w, "-p", "big", "--max_heatmap_samples", "1"))$status == 0)
+check("scale: correlation, pair mode", run(BIN$correlation, c(big_in, "-o", bpl_w, "-p", "big", "--max_matrix_samples", "2"))$status == 0)
+bm_out <- new_dir("mis_scale_matrix_out"); bp_out <- new_dir("mis_scale_pair_out"); bo_out <- new_dir("mis_scale_old_out")
+t_new <- system.time(
+    bmm <- run(BIN$mislabels, c("-r", "big", "-o", bm_out, "-i", file.path(big, "sheet.csv"),
+                                "-c", file.path(bf_w, "big_correlations.tab"), "-n", file.path(bf_w, "big_observations.tab"),
+                                "--max_scatter_samples", "100")))
+cat("scale: 0.2.0 matrix mode took", round(t_new[["elapsed"]], 1), "seconds\n")
+bpp <- run(BIN$mislabels, c("-r", "big", "-o", bp_out, "-i", file.path(big, "sheet.csv"),
+                            "-p", file.path(bpl_w, "big_pairs.tsv.gz"), "-s", file.path(bpl_w, "big_summary.tsv"),
+                            "--max_scatter_samples", "100"))
+bold <- run(REF$mislabels, c("-r", "big", "-o", bo_out, "-i", file.path(big, "sheet.csv"),
+                             "-c", file.path(bf_w, "big_correlations.tab"), "-n", file.path(bf_w, "big_observations.tab")))
+check("scale: matrix mode finishes", bmm$status == 0)
+check("scale: pair mode finishes", bpp$status == 0)
+check("scale: 0.1.0 finishes", bold$status == 0)
+check("scale: some matches are flagged", length(readLines(file.path(bm_out, "big_unexpected_match.txt"))) > 1)
+for (f in c("big_unexpected_match.txt", "big_unexpected_mismatch.txt")) {
+    check(paste("scale:", f, "identical in both modes"), same_bytes(file.path(bm_out, f), file.path(bp_out, f)))
+    check(paste("scale:", f, "byte-identical to 0.1.0"), same_bytes(file.path(bm_out, f), file.path(bo_out, f)))
+}
+check("scale: stats lines identical in both modes", length(stats_lines(bmm$output)) == 2 &&
+      identical(stats_lines(bmm$output), stats_lines(bpp$output)))
+
 # Wrong combinations of inputs.
 sheet <- file.path(empty, "sheet.csv")
 check("no pair input exits non-zero", run(BIN$mislabels, c("-r", "x", "-o", empty, "-i", sheet))$status != 0)

@@ -193,6 +193,7 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 - Flagged pairs come from `pairs.tsv.gz`, with the same join and flagging rules.
 - The histograms and pool mean and SD come from the `same_patient` and `different_patient` bins in `summary.tsv`. Self-pairs are ignored.
 - Known difference: a sample without a patient counts as its own patient in the summary, so its pairs appear in the different-patient histogram. It is missing from the sample sheet, so it never appears in the tables.
+- Known difference: the summary and pair list group samples by the patient text in `samples.tsv`, while mislabels groups by the zero-padded sheet patient. So `123` and `0123`, which mislabels counts as one patient, are two patients in the pair list, and a low-correlation pair between them is missed in pair mode.
 
 **Both modes:**
 

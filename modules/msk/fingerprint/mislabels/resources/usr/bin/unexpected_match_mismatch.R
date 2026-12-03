@@ -82,7 +82,9 @@ print(paste("Sample Sheet: ",samplesheetpath, sep = ""))
 print(paste("Run ID: ",poolID, sep = ""))
 
 
-sample_sheet = read.csv(samplesheetpath,header = T, sep = ",", check.names = F)
+## Sample and patient are read as text so names such as 010 keep their zeros.
+sample_sheet = read.csv(samplesheetpath,header = T, sep = ",", check.names = F,
+                        colClasses = c(sample = "character", patient = "character"))
 sample_sheet = sample_sheet %>% select(sample, patient, is_donor) %>% unique()
 sample_sheet$patient = str_pad(sample_sheet$patient, 8, pad = "0")
 colnames(sample_sheet) = c("Sample","Patient","IsDonor")
@@ -113,57 +115,115 @@ orient_pairs <- function(a, b, correlation, observation) {
   pairs[order(pmin(ra, rb), pmax(ra, rb))]
 }
 
+## Every step below works on plain vectors, so a cohort of thousands of samples
+## never builds a row per pair: `samples` holds the names and each pair is the
+## positions i and j of its two samples, its correlation r and its observation count o.
+max_scatter <- if (is.null(args$max_scatter_samples)) Inf else args$max_scatter_samples
+
 if (matrix_mode) {
   read_matrix <- function(path) as.matrix(read.csv(path, header = T, sep = "\t", check.names = F))
   correlation_m <- read_matrix(args$correlations)
-  observation_m <- read_matrix(args$observations)[rownames(correlation_m), colnames(correlation_m), drop = FALSE]
+  stopifnot(identical(rownames(correlation_m), colnames(correlation_m)))
+  observation_m <- read_matrix(args$observations)
+  if (!identical(dimnames(observation_m), dimnames(correlation_m))) {
+    observation_m <- observation_m[rownames(correlation_m), colnames(correlation_m), drop = FALSE]
+  }
+  samples <- rownames(correlation_m)
   upper <- which(upper.tri(correlation_m), arr.ind = TRUE)
-  pairs <- orient_pairs(rownames(correlation_m)[upper[, 1]], colnames(correlation_m)[upper[, 2]],
-                        correlation_m[upper], observation_m[upper])
-  n_samples <- nrow(correlation_m)
+  i <- upper[, 1]
+  j <- upper[, 2]
+  r <- as.numeric(correlation_m[upper])
+  o <- as.numeric(observation_m[upper])
+  rm(correlation_m, observation_m, upper)
+  n_samples <- length(samples)
 } else {
-  pair_file <- fread(text = readLines(gzfile(args$pairs)), sep = "\t", colClasses = c(Sample1 = "character", Sample2 = "character"))
-  pairs <- orient_pairs(pair_file$Sample1, pair_file$Sample2, pair_file$Correlation, pair_file$Observation)
+  ## Decompress in chunks to a temp file, which fread reads much faster than lines from a gz connection.
+  pairs_tmp <- tempfile(fileext = ".tsv")
+  con <- gzfile(args$pairs, "rb")
+  out <- file(pairs_tmp, "wb")
+  repeat {
+    b <- readBin(con, "raw", 64e6)
+    if (!length(b)) break
+    writeBin(b, out)
+  }
+  close(con)
+  close(out)
+  pair_file <- fread(pairs_tmp, sep = "\t", colClasses = c(Sample1 = "character", Sample2 = "character"))
   summary_table <- fread(args$summary, sep = "\t", colClasses = "character", na.strings = "")
   n_samples <- as.numeric(summary_table[category == "n_samples", count])
+  if (length(n_samples) != 1 || is.na(n_samples)) {
+    message("The summary file needs exactly one n_samples row with a count")
+    quit(status = 1)
+  }
+  samples <- unique(c(pair_file$Sample1, pair_file$Sample2))
+  i <- match(pair_file$Sample1, samples)
+  j <- match(pair_file$Sample2, samples)
+  r <- as.numeric(pair_file$Correlation)
+  o <- as.numeric(pair_file$Observation)
+  rm(pair_file)
 }
 
-## Data clean-out
-### 1. Same sample-to-sample comparisons are not reported
-### 2. Each pair appears once (see orient_pairs)
-pairs <- pairs[!is.na(Correlation) & !is.na(Observation) & Sample1 != Sample2]
-pairs[, Correlation := round(as.numeric(Correlation), 2)]
+## Samples missing from the sample sheet have no patient and are left out
+sheet_row <- match(samples, sample_sheet$Sample)
+message(sprintf("%d of %d samples are missing from the sample sheet and are left out", sum(is.na(sheet_row)), length(samples)))
+patient_of <- sample_sheet$Patient[sheet_row]
+patient_id <- match(patient_of, unique(patient_of[!is.na(patient_of)]))
+sample_id <- match(samples, samples)
 
-lookup <- function(s, column) sample_sheet[[column]][match(s, sample_sheet$Sample)]
-pairs[, `:=`(Patient1 = lookup(Sample1, "Patient"), Donor_Status1 = lookup(Sample1, "Transplant"),
-             Patient2 = lookup(Sample2, "Patient"), Donor_Status2 = lookup(Sample2, "Transplant"))]
-### 3. Samples missing from the sample sheet have no patient and are left out
-pairs <- pairs[!is.na(Patient1) & !is.na(Patient2)]
+## Data clean-out
+### 1. Pairs without a correlation or an observation count are not reported
+### 2. Same sample-to-sample comparisons are not reported
+### 3. Each pair appears once (see orient_pairs)
+r <- round(r, 2)
+known <- !is.na(r) & !is.na(o) & sample_id[i] != sample_id[j] & !is.na(patient_id[i]) & !is.na(patient_id[j])
+same <- known & patient_id[i] == patient_id[j]
+different <- known & !same
+rm(sample_id)
 
 ## Analysis organization
 ### 1. Unexpected match: Sample 1 and Sample 2 are coming from DIFFERENT Patient ID
 ### 2. Unexpected mismatch: Sample 1 and Sample 2 are coming from the SAME Patient ID
 
-unexpected_match = pairs[Patient1 != Patient2]
-unexpected_mismatch = pairs[Patient1 == Patient2]
-
-## Counts of each rounded correlation: the form both modes share for the plots
-count_values <- function(x) {
-  if (!length(x)) return(data.table(value = numeric(), n = numeric()))
-  data.table(value = x)[, .(n = as.numeric(.N)), by = value]
+## Counts of each rounded correlation: the form both modes share for the plots,
+## in ascending order of value
+tally_values <- function(selected) {
+  counted <- tabulate(as.integer(round(r[selected] * 100)) + 101L, nbins = 202L)
+  present <- which(counted > 0)
+  data.table(value = (present - 101L) / 100, n = as.numeric(counted[present]))
 }
 summary_counts <- function(category_name) {
   d <- summary_table[category == category_name & !is.na(bin) & bin != "NA",
                      .(value = as.numeric(bin), n = as.numeric(count))]
-  d[n > 0]
+  setorder(d[n > 0], value)
 }
 if (matrix_mode) {
-  match_counts <- count_values(unexpected_match$Correlation)
-  mismatch_counts <- count_values(unexpected_mismatch$Correlation)
+  match_counts <- tally_values(different)
+  mismatch_counts <- tally_values(same)
 } else {
   match_counts <- summary_counts("different_patient")
   mismatch_counts <- summary_counts("same_patient")
 }
+counts_mean <- function(d) sum(d$value * d$n) / sum(d$n)
+counts_sd <- function(d) sqrt(sum(d$n * (d$value - counts_mean(d))^2) / (sum(d$n) - 1))
+
+draw_mismatch_scatter <- n_samples <= max_scatter
+draw_match_scatter <- draw_mismatch_scatter && matrix_mode
+
+## Rows to build: the flagged pairs, plus every pair of a set whose scatter page is drawn
+match_cutoff <- 0.02 + 2.5*0.07
+mismatch_cutoff <- 0.96 - 2.5*0.07
+wanted <- which((different & (r >= match_cutoff | draw_match_scatter)) | (same & (r <= mismatch_cutoff | draw_mismatch_scatter)))
+pairs <- orient_pairs(samples[i[wanted]], samples[j[wanted]], r[wanted], o[wanted])
+rm(i, j, r, o, known, same, different, wanted)
+
+lookup <- function(s, column) sample_sheet[[column]][match(s, sample_sheet$Sample)]
+pairs[, `:=`(Patient1 = lookup(Sample1, "Patient"), Donor_Status1 = lookup(Sample1, "Transplant"),
+             Patient2 = lookup(Sample2, "Patient"), Donor_Status2 = lookup(Sample2, "Transplant"))]
+
+unexpected_match = pairs[Patient1 != Patient2]
+unexpected_mismatch = pairs[Patient1 == Patient2]
+rm(pairs)
+
 counts_mean <- function(d) sum(d$value * d$n) / sum(d$n)
 counts_sd <- function(d) sqrt(sum(d$n * (d$value - counts_mean(d))^2) / (sum(d$n) - 1))
 
@@ -186,12 +246,9 @@ interval_table <- function(d) {
 }
 report_counts <- function(set_name, d, intervals_df) {
   message(sprintf("%s pairs=%s pool_mean=%s pool_sd=%s intervals=%s", set_name, format(sum(d$n), scientific = FALSE),
-                  round(counts_mean(d), 2), round(counts_sd(d), 2), paste(intervals_df$n, collapse = ",")))
+                  round(counts_mean(d), 2), round(counts_sd(d), 2), paste(intervals_df$n[match(intervals_set, as.character(intervals_df$interval))], collapse = ",")))
 }
 
-max_scatter <- if (is.null(args$max_scatter_samples)) Inf else args$max_scatter_samples
-draw_mismatch_scatter <- n_samples <= max_scatter
-draw_match_scatter <- draw_mismatch_scatter && matrix_mode
 
 scatter_plot <- function(d, limits, colours, y_range, subtitle, by_patient) {
   p <- ggplot(d, aes(x = key, y = Correlation)) +
@@ -223,7 +280,7 @@ unexpected_match_sample[, `:=`(Mean_plusSD = Cohort_mean + Cohort_SD,
                                Mean_minus2SD = Cohort_mean - 2*Cohort_SD,
                                Mean_minus25SD = Cohort_mean - 2.5*Cohort_SD)]
 unexpected_match_sample[, Match_Status := ifelse(Correlation >= Mean_plus25SD, "Matching","Pass")]
-unexpected_match_sample[, key := paste(Sample1, Sample2, sep=":")]
+if (draw_match_scatter) unexpected_match_sample[, key := paste(Sample1, Sample2, sep=":")]
 
 Pool_mean = round(counts_mean(match_counts), 2)
 Pool_SD = round(counts_sd(match_counts), 2)
@@ -277,7 +334,7 @@ unexpected_mismatch_sample[, `:=`(Mean_minus25SD = Cohort_mean - 2.5*Cohort_SD,
                                   Mean_minusSD = Cohort_mean - Cohort_SD,
                                   Mean_minus2SD = Cohort_mean - 2*Cohort_SD)]
 unexpected_mismatch_sample[, Match_Status := ifelse(Correlation <= Mean_minus25SD, "Mismatching","Pass")]
-unexpected_mismatch_sample[, key := paste(Sample1, Sample2, sep=":")]
+if (draw_mismatch_scatter) unexpected_mismatch_sample[, key := paste(Sample1, Sample2, sep=":")]
 
 Pool_mean = round(counts_mean(mismatch_counts), 2)
 Pool_sd = round(counts_sd(mismatch_counts), 2)
