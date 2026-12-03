@@ -230,7 +230,7 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
 
 ## Testing
 
-1. **BLAS check:** on IRIS, time a 2,000 × 18,517 `crossprod` inside the correlation container and record which BLAS library R uses. If it is the reference BLAS, choose a container with OpenBLAS before continuing.
+1. **BLAS check:** on IRIS, time a 2,000 × 18,517 `crossprod` inside the correlation container and record which BLAS library R uses. If it is the reference BLAS, choose a container with OpenBLAS before continuing. Measured 2026-12-03, IRIS job 16512147: R reports `BLAS: /opt/conda/lib/libopenblasp-r0.3.30.so`. `libblas` links to OpenBLAS 0.3.30 (conda `libopenblas-0.3.30-pthreads`, `libblas-3.11.0-5_openblas`). The crossprod took 0.84 s on 1 thread and 0.18 s on 8. Passed.
 2. **`combine` characterization:**
    - the existing `combine` snapshot of `DPfilter_ALL_FP.txt` must not change;
    - on a synthetic 300-sample set with mixed builds, NAs and failed loci, old and new script outputs must match byte for byte;
