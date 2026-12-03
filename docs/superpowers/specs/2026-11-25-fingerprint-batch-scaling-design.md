@@ -49,6 +49,7 @@ Leaving every new option unset reproduces today's behaviour, apart from the chan
 - **Last digit of `_correlations.tab`:** the matrix-multiplication method differs from `cor()` by about 1e-14. `write.table` prints 15 significant digits, so the last digit of some values changes and the snapshots need updating. `mislabels` rounds to 2 decimals first, so a flag changes only if a value sits exactly on a rounding edge.
 - **`mislabels` PDFs:** self-pairs are no longer counted, so the mismatch histogram and the "Pool Mean − SD" annotation change. The `.txt` tables don't change, because a self-pair correlates at 1.0 and can never be flagged.
 - **Empty sets:** with self-pairs gone, a group can have no same-patient pairs at all; 0.1.0 never hit that case because self-pairs were always there. In 0.2.0 an empty set gives a histogram of zero counts and no per-patient page, instead of an error.
+- **Constant samples:** a sample whose VAFs are constant at a value not exactly representable in binary (0.3, say) now gets NA correlations, where 0.2.0 reported 0 and a diagonal of 1.
 - **`complete_FP_table.R --depth_filter`:** now parsed as an integer. Today a value passed on the command line is compared as text, so `DP >= "20"` fails for a depth of 100. Runs using the default are unaffected.
 - **Version strings:**
   - `complete_FP_table.R` 0.2.0
@@ -143,7 +144,7 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
   - `Syy = Mᵢᵀ(Zⱼ²)`
   - `Sxy = ZᵢᵀZⱼ`
   - `r = (N·Sxy − Sx·Sy) / sqrt((N·Sxx − Sx²)(N·Syy − Sy²))`
-- `r` is NA when N < 2 or either variance term is ≤ 0. Otherwise `r` is clamped to [−1, 1].
+- `r` is NA when N < 2 or either variance term is at or below 1e-12 of N·Sxx, which counts as zero (after each column is centred on its own mean). Otherwise `r` is clamped to [−1, 1].
 - The diagonal is set to exactly 1 where the variance is positive, matching `cor()`.
 - The observations matrix is `N`, the same values as today's `crossprod(!is.na(x))`.
 - The module exports `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS` and `MKL_NUM_THREADS` as `task.cpus`.

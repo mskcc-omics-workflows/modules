@@ -3,7 +3,7 @@
 source("tests/fingerprint_scaling/helpers.R")
 source("tests/fingerprint_scaling/synthetic.R")
 
-X <- make_edge_matrix()
+X <- cbind(make_edge_matrix(), 0.3)   # last column: constant 0.3 everywhere
 n <- ncol(X)
 sample_names <- sprintf("smp%02d", seq_len(n))
 patients <- rep(paste0("pt", 1:9), each = 3)[seq_len(n)]
@@ -11,6 +11,9 @@ d <- new_dir("corr_in")
 write_vaf_input(d, X, sample_names, patients)
 input_args <- c("--vaf_bin", file.path(d, "in_vaf.bin"), "--samples", file.path(d, "in_samples.tsv"))
 
+# cor() reports about 0 for the constant column (rounding noise in its variance),
+# where 0.3 is not exactly representable; 0.3.0 centres first and reports NA.
+# So the constant column is left out of the cor() comparisons and checked on its own.
 expected <- suppressWarnings(cor(X, use = "pairwise.complete.obs"))
 diag(expected)[!is.na(diag(expected))] <- 1
 expected_obs <- crossprod(!is.na(X)) * 1
@@ -21,7 +24,8 @@ r <- run(BIN$correlation, c(input_args, "-o", w, "-p", "t1", "--block_size", "4"
 check("full mode runs", r$status == 0)
 got <- read_tab(file.path(w, "t1_correlations.tab"))
 got_obs <- read_tab(file.path(w, "t1_observations.tab"))
-check("correlations match cor() within 1e-12", close_enough(got, expected, 1e-12))
+check("correlations match cor() within 1e-12", close_enough(got[-n, -n], expected[-n, -n], 1e-12))
+check("constant column has NA correlations everywhere, diagonal included", all(is.na(got[n, ])) && all(is.na(got[, n])))
 check("observations match crossprod(!is.na(x))", identical(unname(got_obs) * 1, unname(expected_obs)))
 check("matrix names are the sample names", identical(rownames(got), sample_names) && identical(colnames(got), sample_names))
 check("heatmap pdf and html written", file.exists(file.path(w, "t1_extended.pdf")) && file.exists(file.path(w, "t1_extended.html")))
@@ -42,7 +46,7 @@ wo <- new_dir("corr_reference")
 ro <- run(REF$correlation, c("-t", file.path(d, "wide.txt"), "-o", wo, "-p", "t1"))
 check("0.2.0 reference runs", ro$status == 0)
 check("observations.tab byte-identical to 0.2.0", same_bytes(file.path(wo, "t1_observations.tab"), file.path(w, "t1_observations.tab")))
-check("correlations.tab within 1e-12 of 0.2.0", close_enough(read_tab(file.path(wo, "t1_correlations.tab")), got, 1e-12))
+check("correlations.tab within 1e-12 of 0.2.0", close_enough(read_tab(file.path(wo, "t1_correlations.tab"))[-n, -n], got[-n, -n], 1e-12))
 
 # Summary: counts of rounded correlations per category.
 tally <- function(v) {
@@ -79,6 +83,47 @@ check("pair correlations match", nrow(pairs) > 0 && max(abs(pairs$Correlation - 
 check("pair observations match", identical(as.numeric(pairs$Observation), as.numeric(got_obs[idx])))
 check("summary is the same in both modes", same_bytes(file.path(wp, "t1_summary.tsv"), file.path(w, "t1_summary.tsv")))
 
+# Pair mode: the summary doesn't depend on the block size.
+wp2 <- new_dir("corr_pairs_default_block")
+rp2 <- run(BIN$correlation, c(input_args, "-o", wp2, "-p", "t1", "--max_matrix_samples", "5"))
+check("pair mode with the default block size runs", rp2$status == 0)
+check("pair-mode summary is the same for block sizes 4 and default", same_bytes(file.path(wp2, "t1_summary.tsv"), file.path(wp, "t1_summary.tsv")))
+
+# Pair mode and binary matrices in one run.
+wpb <- new_dir("corr_pairs_binary")
+rpb <- run(BIN$correlation, c(input_args, "-o", wpb, "-p", "t1", "--max_matrix_samples", "5", "--binary_matrix", "--block_size", "4"))
+check("pair mode with binary matrices runs", rpb$status == 0)
+check("pair mode with binary matrices writes both",
+      file.exists(file.path(wpb, "t1_pairs.tsv.gz")) && file.size(file.path(wpb, "t1_correlations.f32")) == 4 * n * n)
+f32b <- matrix(readBin(file.path(wpb, "t1_correlations.f32"), "double", n * n, size = 4, endian = "little"), n)
+check("pair mode binary correlations match", close_enough(f32b, got, 1e-6))
+
+# Blank patients are each their own patient.
+blank <- c(1L, 4L, 7L)
+patients_b <- patients; patients_b[blank] <- ""
+db <- new_dir("corr_blank_in")
+write_vaf_input(db, X, sample_names, patients_b)
+wk <- new_dir("corr_blank")
+rk <- run(BIN$correlation, c("--vaf_bin", file.path(db, "in_vaf.bin"), "--samples", file.path(db, "in_samples.tsv"),
+                             "-o", wk, "-p", "t1", "--max_matrix_samples", "5", "--pair_floor", "0.99", "--block_size", "4"))
+check("blank-patient run works", rk$status == 0)
+pk <- fread(text = readLines(gzfile(file.path(wk, "t1_pairs.tsv.gz"))), colClasses = c(Sample1 = "character", Sample2 = "character"))
+blank_pair <- pk$Sample1 %in% sample_names[blank] & pk$Sample2 %in% sample_names[blank]
+check("blank-patient pairs appear only when r >= 0.99", all(pk$Correlation[blank_pair] >= 0.99))
+same_b <- outer(patients_b, patients_b, "==") & outer(patients_b, patients_b, function(a, b) nzchar(a) & nzchar(b))
+sk <- fread(file.path(wk, "t1_summary.tsv"), sep = "\t", colClasses = "character", na.strings = "")
+check("same_patient counts treat blank patients as distinct",
+      identical(as.numeric(sk[category == "same_patient", count]), as.numeric(tally(got[upper & same_b]))))
+
+# No qualifying pairs: the pair list still has its header.
+d0 <- new_dir("corr_nopairs_in")
+write_vaf_input(d0, X, sample_names, rep("", n))
+w0 <- new_dir("corr_nopairs")
+r0 <- run(BIN$correlation, c("--vaf_bin", file.path(d0, "in_vaf.bin"), "--samples", file.path(d0, "in_samples.tsv"),
+                             "-o", w0, "-p", "t1", "--max_matrix_samples", "5", "--pair_floor", "2"))
+check("empty pair list keeps its header", r0$status == 0 &&
+      identical(readLines(gzfile(file.path(w0, "t1_pairs.tsv.gz"))), "Sample1\tSample2\tCorrelation\tObservation"))
+
 # Binary matrices.
 wb <- new_dir("corr_binary")
 rb <- run(BIN$correlation, c(input_args, "-o", wb, "-p", "t1", "--binary_matrix", "--block_size", "4"))
@@ -107,6 +152,12 @@ rf <- run(BIN$correlation, c(input_args, "-o", wf, "-p", "smp1", "-f"))
 check("pool filter runs", rf$status == 0)
 check("pool filter keeps tables for every sample", nrow(read_tab(file.path(wf, "smp1_correlations.tab"))) == n)
 check("pool filter writes pool-level plots", file.exists(file.path(wf, "smp1_pool.pdf")))
+
+# A pattern that matches no sample: no plot, but success and a message.
+wn <- new_dir("corr_filter_none")
+rn <- run(BIN$correlation, c(input_args, "-o", wn, "-p", "nomatch", "-f"))
+check("pool filter matching nothing exits 0", rn$status == 0)
+check("pool filter matching nothing says so", any(grepl("no plot", rn$output, ignore.case = TRUE)))
 
 # A binary file that doesn't match the sample table is rejected.
 short <- file.path(d, "short_vaf.bin")

@@ -202,22 +202,33 @@ if (args$filter && identical(args$pool, "fp_plots")) {
 
 
 #read the binary VAF matrix
-samples <- fread(args$samples, sep = "\t", colClasses = c(sample = "character", patient = "character"))
+samples <- fread(args$samples, sep = "\t", colClasses = c(sample = "character", patient = "character"),
+                 na.strings = c("", "NA"))
 n <- nrow(samples)
 if (n == 0) stop("No samples in ", args$samples)
+if (n > 10000 && is.null(args$max_matrix_samples)) {
+    warning("More than 10000 samples and --max_matrix_samples is unset: full ", n, " x ", n, " matrices will be written")
+}
 n_loci <- file.size(args$vaf_bin) / (8 * n)
 if (n_loci < 1 || n_loci != floor(n_loci)) {
     stop("Size of ", args$vaf_bin, " is not a whole number of loci for ", n, " samples")
 }
+if (args$binary_matrix && n_loci > 65535) {
+    stop("--binary_matrix stores observations as uint16, which holds at most 65535 loci; got ", n_loci)
+}
 X <- matrix(NA_real_, n_loci, n, dimnames = list(NULL, samples$sample))
 con <- file(args$vaf_bin, "rb")
 for (cols in split(seq_len(n), ceiling(seq_len(n) / 1000))) {
-    X[, cols] <- readBin(con, "double", n = n_loci * length(cols), size = 8, endian = "little")
+    v <- readBin(con, "double", n = n_loci * length(cols), size = 8, endian = "little")
+    if (length(v) != n_loci * length(cols)) stop("Short read from ", args$vaf_bin)
+    X[, cols] <- v
 }
 close(con)
 patient <- samples$patient
+#a missing patient is its own patient, never the same as another missing one
+patient[!is.na(patient) & !nzchar(patient)] <- NA
 
-title = paste("Pool:", sample,"; ", n_loci," Loci used",sep = "")
+title = paste("Pool:", sample,"; ", as.integer(n_loci)," Loci used",sep = "")
 
 max_matrix <- if (is.null(args$max_matrix_samples)) Inf else args$max_matrix_samples
 max_heatmap <- if (is.null(args$max_heatmap_samples)) Inf else args$max_heatmap_samples
@@ -225,6 +236,7 @@ write_matrix <- n <= max_matrix
 plot_idx <- if (args$filter) which(grepl(args$pool, samples$sample)) else seq_len(n)
 draw_heatmap <- write_matrix && length(plot_idx) > 0 && length(plot_idx) <= max_heatmap
 draw_overview <- !draw_heatmap && length(plot_idx) > 0
+if (length(plot_idx) == 0) message("No sample matches the pool filter '", args$pool, "': no plot is drawn")
 type <- if (args$filter) "pool" else "extended"
 
 
@@ -235,6 +247,10 @@ prep_block <- function(cols) {
     z <- x
     z[!m] <- 0
     storage.mode(m) <- "double"
+    #centre each column on its own mean: Pearson is shift-invariant, and it
+    #removes the cancellation in N*Sxx - Sx^2 for near-constant columns
+    mu <- colSums(z) / pmax(colSums(m), 1)
+    z <- (z - rep(mu, each = nrow(z))) * m
     list(m = m, z = z, z2 = z * z)
 }
 
@@ -313,7 +329,13 @@ if (write_matrix) {
     fp_matrix <- matrix(NA_real_, n, n, dimnames = list(samples$sample, samples$sample))
     observations <- matrix(0, n, n, dimnames = list(samples$sample, samples$sample))
 }
-pair_chunks <- list()
+pairs_file <- paste(outdir, "/", sample, "_pairs.tsv.gz", sep = "")
+if (!write_matrix) {
+    #one gzip stream kept open, so each tile is written as it is found
+    #(fwrite(append = TRUE, compress = "gzip") writes a corrupt file)
+    pairs_con <- gzfile(pairs_file, "wb")
+    writeLines("Sample1\tSample2\tCorrelation\tObservation", pairs_con)
+}
 blocks <- split(seq_len(n), ceiling(seq_len(n) / max(1L, args$block_size)))
 for (bi in seq_along(blocks)) {
     rows <- blocks[[bi]]
@@ -327,6 +349,8 @@ for (bi in seq_along(blocks)) {
         same <- outer(patient[rows], patient[cols], "==")
         same[is.na(same)] <- FALSE
         if (bj == bi) {
+            r[lower.tri(r)] <- t(r)[lower.tri(r)]
+            obs[lower.tri(obs)] <- t(obs)[lower.tri(obs)]
             on_diag <- !is.na(diag(r))
             diag(r)[on_diag] <- 1
             upper <- upper.tri(r)
@@ -344,12 +368,12 @@ for (bi in seq_along(blocks)) {
         } else {
             keep <- which(upper & !is.na(r) & (same | r >= args$pair_floor), arr.ind = TRUE)
             if (nrow(keep)) {
-                pair_chunks[[length(pair_chunks) + 1L]] <- data.table(
+                write.table(data.frame(
                     Sample1 = samples$sample[rows[keep[, 1]]],
                     Sample2 = samples$sample[cols[keep[, 2]]],
                     Correlation = r[keep],
                     Observation = obs[keep]
-                )
+                ), pairs_con, sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
             }
         }
         if (args$binary_matrix) {
@@ -367,6 +391,9 @@ if (args$binary_matrix) {
     close(f32)
     close(u16)
 }
+if (!write_matrix) close(pairs_con)
+X <- NULL; a <- NULL; b <- NULL; tile <- NULL; r <- NULL; obs <- NULL
+invisible(gc())
 
 
 #save tables before any plot, so a plot failure can't lose them
@@ -381,10 +408,6 @@ fwrite(summary_table, paste(outdir, "/", sample, "_summary.tsv", sep = ""), sep 
 if (write_matrix) {
     write.table(observations, paste(outdir,"/",sample, '_observations.tab', sep = ''), sep = '\t')
     write.table(fp_matrix, paste(outdir,"/",sample, '_correlations.tab', sep = ''), sep = '\t')
-} else {
-    pairs <- if (length(pair_chunks)) rbindlist(pair_chunks) else
-        data.table(Sample1 = character(), Sample2 = character(), Correlation = numeric(), Observation = numeric())
-    fwrite(pairs, paste(outdir, "/", sample, "_pairs.tsv.gz", sep = ""), sep = "\t", compress = "gzip")
 }
 
 
@@ -420,15 +443,19 @@ if (draw_heatmap) {
 if (draw_overview) {
     message("Drawing the cohort overview instead of the heatmap: ", length(plot_idx), " samples")
     colours <- viridisLite::viridis(256, direction = -1)
-    shade <- matrix(colours[as.integer(round((pmin(pmax(img, -1), 1) + 1) / 2 * 255)) + 1L], nrow(img))
-    shade[is.na(img)] <- "#BEBEBE"
+    #colour index per pixel (257 = grey for no data), then one raster
+    index <- as.integer(round((pmin(pmax(img, -1), 1) + 1) / 2 * 255)) + 1L
+    index[is.na(index)] <- 257L
     n_px <- nrow(img)
+    img <- NULL
+    ras <- as.raster(matrix(c(colours, "#BEBEBE")[index], n_px))
+    index <- NULL
     png(paste(outdir, "/", sample, "_overview.png", sep = ""), width = n_px + 300, height = n_px + 120,
         type = if (capabilities("cairo")) "cairo" else getOption("bitmapType"))
     par(mar = c(0, 0, 0, 0))
     plot.new()
     plot.window(xlim = c(0, n_px + 300), ylim = c(0, n_px + 120), xaxs = "i", yaxs = "i")
-    rasterImage(as.raster(shade), 0, 0, n_px, n_px, interpolate = FALSE)
+    rasterImage(ras, 0, 0, n_px, n_px, interpolate = FALSE)
     label_size <- max(1, n_px / 1500)
     text(n_px / 2, n_px + 60, paste(title, "; ", length(plot_idx), " samples", sep = ""), cex = label_size)
     rasterImage(as.raster(matrix(rev(colours), ncol = 1)), n_px + 60, n_px * 0.1, n_px + 110, n_px * 0.9, interpolate = FALSE)
