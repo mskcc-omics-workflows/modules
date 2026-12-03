@@ -21,7 +21,7 @@ write_mapper <- function(path, n_loci) {
 # below 20, and some loci carry a "chr" prefix or a "-" reference allele.
 # all_low = TRUE gives every locus depth below 20.
 write_fp <- function(path, sample, mapper, build, chr_prefix = FALSE, all_low = FALSE,
-                     drop_frac = 0.05, extra = 3L) {
+                     drop_frac = 0.05, extra = 3L, blank_maf_frac = 0) {
     hg19 <- tolower(build) %in% c("hg19", "grch37")
     chrom <- if (hg19) mapper$GRCH37_CHROM else mapper$GRCH38_CHROM
     pos <- if (hg19) mapper$GRCH37_POS else mapper$GRCH38_POS
@@ -39,6 +39,8 @@ write_fp <- function(path, sample, mapper, build, chr_prefix = FALSE, all_low = 
     maf <- ifelse(ref >= alt, alt / pmax(ref + alt, 1), ref / pmax(ref + alt, 1))
     geno <- ifelse(ref == 0 & alt == 0, "--", ifelse(maf < 0.1, ifelse(ref >= alt, "GG", "AA"), "GA"))
     maf_txt <- ifelse(dp < 20 | geno == "--", "", as.character(maf))
+    # blank_maf_frac > 0 also blanks the MAF on that share of loci with depth >= 20.
+    if (blank_maf_frac > 0) maf_txt[dp >= 20 & runif(n) < blank_maf_frac] <- ""
     ref_allele <- ifelse(runif(n) < 0.02, "-", "G")
     out <- data.table(
         Locus = paste0(if (chr_prefix) "chr" else "", chrom, ":", pos),
@@ -54,13 +56,15 @@ write_fp <- function(path, sample, mapper, build, chr_prefix = FALSE, all_low = 
 # FINGERPRINT_COMBINE builds). Builds cycle through four spellings. Samples at
 # positions `zero_pass` get no locus passing the depth filter. Returns the path
 # to input.tsv.
-make_fp_set <- function(dir, sample_ids, patients, n_loci = 300L, seed = 1L, zero_pass = integer(0)) {
+make_fp_set <- function(dir, sample_ids, patients, n_loci = 300L, seed = 1L, zero_pass = integer(0),
+                         blank_maf_frac = 0) {
     set.seed(seed)
     mapper <- write_mapper(file.path(dir, "mapper.tsv"), n_loci)
     builds <- rep(c("hg19", "GRCh38", "grch37", "HG38"), length.out = length(sample_ids))
     files <- file.path(dir, paste0("fp_", seq_along(sample_ids), ".tsv"))
     for (i in seq_along(sample_ids)) {
-        write_fp(files[i], sample_ids[i], mapper, builds[i], chr_prefix = i %% 3L == 0L, all_low = i %in% zero_pass)
+        write_fp(files[i], sample_ids[i], mapper, builds[i], chr_prefix = i %% 3L == 0L, all_low = i %in% zero_pass,
+                 blank_maf_frac = blank_maf_frac)
     }
     input <- data.table(sample_id = sample_ids, genome_build = builds, fp_tsv = files, patient = patients)
     fwrite(input, file.path(dir, "input.tsv"), sep = "\t")

@@ -4,20 +4,25 @@ source("tests/fingerprint_scaling/helpers.R")
 source("tests/fingerprint_scaling/synthetic.R")
 
 compare_with_reference <- function(label, sample_ids, patients, zero_pass = integer(0),
-                                   extra_args = character(0), seed = 1L) {
+                                   extra_args = character(0), seed = 1L, n_loci = 300L,
+                                   blank_maf_frac = 0, threads = 2L) {
     d <- new_dir(paste0("combine_", label))
-    input <- make_fp_set(d, sample_ids, patients, seed = seed, zero_pass = zero_pass)
+    input <- make_fp_set(d, sample_ids, patients, n_loci = n_loci, seed = seed, zero_pass = zero_pass,
+                         blank_maf_frac = blank_maf_frac)
     mapper <- file.path(d, "mapper.tsv")
     old_w <- new_dir(paste0("combine_", label, "_old"))
-    new_w <- new_dir(paste0("combine_", label, "_new"))
     old <- run(REF$combine, c("-i", input, "-l", mapper, extra_args), wd = old_w)
-    new <- run(BIN$combine, c("-i", input, "-l", mapper, "-p", "batch", "-t", "2", extra_args), wd = new_w)
     check(paste(label, "- 0.1.0 runs"), old$status == 0)
-    check(paste(label, "- 0.2.0 runs"), new$status == 0)
     txt <- list.files(old_w, pattern = "DPfilter_ALL_FP\\.txt$")
-    check(paste(label, "- wide table byte-identical to 0.1.0"),
-          length(txt) == 1 && same_bytes(file.path(old_w, txt), file.path(new_w, txt)))
-    list(dir = new_w, txt = file.path(new_w, txt), input = input, mapper = mapper)
+    for (t in threads) {
+        lab <- if (length(threads) > 1) paste0(label, " (-t ", t, ")") else label
+        new_w <- new_dir(paste0("combine_", label, "_new_t", t))
+        new <- run(BIN$combine, c("-i", input, "-l", mapper, "-p", "batch", "-t", t, extra_args), wd = new_w)
+        check(paste(lab, "- 0.2.0 runs"), new$status == 0)
+        check(paste(lab, "- wide table byte-identical to 0.1.0"),
+              length(txt) == 1 && same_bytes(file.path(old_w, txt), file.path(new_w, txt)))
+    }
+    invisible(list(dir = new_w, txt = file.path(new_w, txt), input = input, mapper = mapper))
 }
 
 check_handoff <- function(label, res) {
@@ -30,11 +35,11 @@ check_handoff <- function(label, res) {
     bin <- matrix(readBin(bin_file, "double", n = file.size(bin_file) / 8, size = 8, endian = "little"), nrow(wide))
     check(paste(label, "- samples.tsv follows the table's column order"), identical(paste0("VAF_", samples$sample), vaf_cols))
     check(paste(label, "- one binary column per sample"), ncol(bin) == nrow(samples))
-    check(paste(label, "- binary matrix agrees with the table"), close_enough(bin, txt_vaf, 1e-12))
+    check(paste(label, "- binary matrix agrees with the table"), identical(unname(bin), unname(txt_vaf)))
     check(paste(label, "- n_loci_passing counts observed loci"),
           identical(as.integer(samples$n_loci_passing), as.integer(colSums(!is.na(bin)))))
     check(paste(label, "- index runs 1..n"), identical(as.integer(samples$index), seq_len(nrow(samples))))
-    samples
+    invisible(samples)
 }
 
 set.seed(99)
@@ -45,9 +50,45 @@ sa <- check_handoff("character ids", a)
 check("a sample with no passing loci is left out", !(ids_a[7] %in% sa$sample))
 
 b <- compare_with_reference("numeric ids", as.character(101:112), as.character(rep(1:4, 3)), seed = 2L)
-check_handoff("numeric ids", b)
+invisible(check_handoff("numeric ids", b))
 
-compare_with_reference("depth 0", ids_a[1:12], pats_a[1:12], extra_args = c("-d", "0"), seed = 3L)
+invisible(compare_with_reference("depth 0", ids_a[1:12], pats_a[1:12], extra_args = c("-d", "0"), seed = 3L))
+
+# Many samples (several batches of 64) with all four build spellings, one thread and two.
+ids_m <- paste0("m", sprintf("%03d", 1:300))
+pats_m <- paste0("P", rep(1:60, length.out = 300))
+invisible(compare_with_reference("multi batch", ids_m, pats_m, seed = 6L, n_loci = 120L, threads = c(1L, 2L)))
+
+# MAF missing on loci that pass the depth filter: the VAF is treated as 0.
+nm <- compare_with_reference("blank maf", ids_a[1:12], pats_a[1:12], seed = 7L, blank_maf_frac = 0.2)
+invisible(check_handoff("blank maf", nm))
+
+# All-numeric patient ids keep their leading zeros in samples.tsv.
+pz <- c("007", "007", "07", "7", "12", "012")
+iz <- c("A", "B", "C", "D", "E", "F")
+z <- compare_with_reference("numeric patients", iz, pz, seed = 8L)
+sz <- fread(file.path(z$dir, "batch_samples.tsv"), sep = "\t", colClasses = "character")
+check("samples.tsv keeps patient ids as text", identical(sz$patient[match(iz, sz$sample)], pz))
+
+# A locus with depth 100 survives an explicit --depth_filter 20.
+hd <- new_dir("combine_depth100")
+input <- make_fp_set(hd, c("H1", "H2", "H3"), c("p", "p", "q"), seed = 9L)
+fp1 <- file.path(hd, "fp_1.tsv")
+x <- fread(fp1, sep = "\t")
+locus <- sub("chr", "", x[[1]][1], fixed = TRUE)
+x[1, 2] <- "G:60 A:40"; x[1, 3] <- "GA"; x[1, 4] <- 0.4
+fwrite(x, fp1, sep = "\t", quote = FALSE)
+hw <- new_dir("combine_depth100_new")
+r <- run(BIN$combine, c("-i", input, "-l", file.path(hd, "mapper.tsv"), "-d", "20"), wd = hw)
+w <- fread(file.path(hw, "20DPfilter_ALL_FP.txt"), sep = "\t", na.strings = "NA")
+check("depth 100 locus kept with -d 20", r$status == 0 && !is.na(w$VAF_H1[match(locus, w$Loci_hg19)]))
+
+# A corrupt fingerprint file stops the run.
+cd <- new_dir("combine_corrupt")
+input <- make_fp_set(cd, c("A", "B", "C"), c("p", "p", "q"), seed = 10L)
+fwrite(data.table(a = "1:5", b = "x"), file.path(cd, "fp_2.tsv"), sep = "\t")
+r <- run(BIN$combine, c("-i", input, "-l", file.path(cd, "mapper.tsv")), wd = cd)
+check("a corrupt fingerprint file exits non-zero", r$status != 0)
 
 # --depth_filter is an integer now: passing the default explicitly changes nothing.
 dd <- new_dir("combine_depth")
