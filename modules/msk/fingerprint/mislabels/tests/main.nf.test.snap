@@ -38,7 +38,7 @@
                     [
                         "FINGERPRINT_MISLABELS",
                         "unexpected_match_mismatch.R",
-                        "0.1.0"
+                        "0.2.0"
                     ]
                 ],
                 "unexpected_match_pdf": [
@@ -77,15 +77,15 @@
                     [
                         "FINGERPRINT_MISLABELS",
                         "unexpected_match_mismatch.R",
-                        "0.1.0"
+                        "0.2.0"
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-03-31T11:51:32.987116913",
+        "timestamp": "2026-12-03T16:00:52.004081",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.01.1"
+            "nextflow": "25.10.4"
         }
     },
     "sarscov2 - bam": {
@@ -110,14 +110,14 @@
                 [
                     "FINGERPRINT_MISLABELS",
                     "unexpected_match_mismatch.R",
-                    "0.1.0"
+                    "0.2.0"
                 ]
             ]
         ],
-        "timestamp": "2026-03-31T11:51:27.508330482",
+        "timestamp": "2026-12-03T15:59:50.221186",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.01.1"
+            "nextflow": "25.10.4"
         }
     }
 }

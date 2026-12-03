@@ -8,7 +8,7 @@ process FINGERPRINT_MISLABELS {
         'community.wave.seqera.io/library/r-argparse_r-data.table_r-dplyr_r-plyr_r-tidyverse:8c0daffb3624cb66' }"
 
     input:
-    tuple val(meta), path(correlations_tab), path(observations_tab)
+    tuple val(meta), path(summary_tsv), path(correlations_tab), path(observations_tab), path(pairs_tsv)
     path(sample_sheet)
 
     output:
@@ -16,7 +16,7 @@ process FINGERPRINT_MISLABELS {
     tuple val(meta), path("*_unexpected_match.txt"),    emit: unexpected_match_txt
     tuple val(meta), path("*_unexpected_mismatch.pdf"), emit: unexpected_mismatch_pdf
     tuple val(meta), path("*_unexpected_mismatch.txt"), emit: unexpected_mismatch_txt
-    tuple val("${task.process}"), val('unexpected_match_mismatch.R'), val("0.1.0"), emit: versions_mislabels, topic: versions
+    tuple val("${task.process}"), val('unexpected_match_mismatch.R'), val("0.2.0"), emit: versions_mislabels, topic: versions
 
     when:
     task.ext.when == null || task.ext.when
@@ -25,13 +25,14 @@ process FINGERPRINT_MISLABELS {
     def args   = task.ext.args   ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     prefix = (prefix && prefix != "") ? prefix : "batch"
+    def pair_inputs = correlations_tab ? "-c ${correlations_tab} -n ${observations_tab}" : "-p ${pairs_tsv}"
     """
     unexpected_match_mismatch.R \\
         -r ${prefix} \\
         -o ./ \\
         -i ${sample_sheet} \\
-        -c ${correlations_tab} \\
-        -n ${observations_tab} \\
+        -s ${summary_tsv} \\
+        ${pair_inputs} \\
         ${args}
     """
 

@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
 name: "fingerprint_mislabels"
 description: "Identify unexpected matches and mismatches from fingerprint correlations and observations based on patient labels"
-version: "0.1.0"
+version: "0.2.0"
 keywords:
   - fingerprint
   - mislabels
@@ -23,18 +23,28 @@ input:
         description: |
           Groovy Map containing sample information
           e.g. `[ id:'pool1' ]`
+    - summary_tsv:
+        type: file
+        description: Correlation summary from FINGERPRINT_CORRELATION (needed with pairs_tsv)
+        pattern: "*_summary.tsv"
+        ontologies:
+          - edam: http://edamontology.org/format_3475
     - correlations_tab:
         type: file
-        description: Fingerprint correlations file from FINGERPRINT_CORRELATION
+        description: Fingerprint correlations matrix from FINGERPRINT_CORRELATION, or [] to use pairs_tsv
         pattern: "*_correlations.tab"
         ontologies:
           - edam: http://edamontology.org/format_3475
     - observations_tab:
         type: file
-        description: Fingerprint observations file from FINGERPRINT_CORRELATION
+        description: Fingerprint observations matrix from FINGERPRINT_CORRELATION, or [] to use pairs_tsv
         pattern: "*_observations.tab"
         ontologies:
           - edam: http://edamontology.org/format_3475
+    - pairs_tsv:
+        type: file
+        description: Pair list from FINGERPRINT_CORRELATION for large cohorts, or [] to use the matrices
+        pattern: "*_pairs.tsv.gz"
   - - sample_sheet:
         type: file
         description: CSV sample sheet with columns sample, patient, is_donor
@@ -51,7 +61,7 @@ output:
             e.g. `[ id:'pool1' ]`
       - "*_unexpected_match.pdf":
           type: file
-          description: PDF plots of unexpected match analysis
+          description: PDF of unexpected match plots. Scatter pages are drawn only when the group has at most --max_scatter_samples samples and every pair is available; the histogram page is always drawn.
           pattern: "*_unexpected_match.pdf"
   unexpected_match_txt:
     - - meta:
@@ -71,7 +81,7 @@ output:
             e.g. `[ id:'pool1' ]`
       - "*_unexpected_mismatch.pdf":
           type: file
-          description: PDF plots of unexpected mismatch analysis
+          description: PDF of unexpected mismatch plots. Scatter pages are drawn only when the group has at most --max_scatter_samples samples and every pair is available; the histogram page is always drawn.
           pattern: "*_unexpected_mismatch.pdf"
   unexpected_mismatch_txt:
     - - meta:
@@ -90,7 +100,7 @@ output:
       - unexpected_match_mismatch.R:
           type: string
           description: The name of the tool
-      - 0.1.0:
+      - 0.2.0:
           type: eval
           description: The version of the tool
 authors:
