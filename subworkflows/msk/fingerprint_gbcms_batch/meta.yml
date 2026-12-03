@@ -25,18 +25,72 @@ input:
         Structure: [ path(loci_mapping.tsv) ]
       pattern: "*.tsv"
 output:
-  - combined_fp_tsv:
+  - combined_fp_tsv_all:
       type: file
       description: |
-        Channel containing combined fingerprint TSV file
-        Structure: [ path(combined_fp_tsv) ]
+        Combined fingerprint table for all samples
+        Structure: [ val(meta), path(combined_fp_tsv) ]
       pattern: "*DPfilter_ALL_FP.txt"
-  - versions:
+  - combined_fp_tsv_pools:
       type: file
       description: |
-        File containing software versions
-        Structure: [ path(versions.yml) ]
-      pattern: "versions.yml"
+        Combined fingerprint table per pool
+        Structure: [ val(meta), path(combined_fp_tsv) ]
+      pattern: "*DPfilter_ALL_FP.txt"
+  - combined_fp_tsv_patients:
+      type: file
+      description: |
+        Combined fingerprint table per patient
+        Structure: [ val(meta), path(combined_fp_tsv) ]
+      pattern: "*DPfilter_ALL_FP.txt"
+  - summary_tsv:
+      type: file
+      description: |
+        Correlation summary for all samples
+        Structure: [ val(meta), path(summary_tsv) ]
+      pattern: "*_summary.tsv"
+  - pairs_tsv:
+      type: file
+      description: |
+        Pair list for all samples, when the group is above max_matrix_samples
+        Structure: [ val(meta), path(pairs_tsv) ]
+      pattern: "*_pairs.tsv.gz"
+  - overview_png:
+      type: file
+      description: |
+        Cohort overview for all samples, when the heatmap is skipped
+        Structure: [ val(meta), path(overview_png) ]
+      pattern: "*_overview.png"
+  - binary_matrix:
+      type: file
+      description: |
+        Correlation and loci overlap matrices as binary files, with --binary_matrix
+        Structure: [ val(meta), path(f32), path(u16) ]
+      pattern: "*_{correlations.f32,observations.u16}"
+  - unexpected_match_pdf:
+      type: file
+      description: |
+        Unexpected match plots
+        Structure: [ val(meta), path(pdf) ]
+      pattern: "*_unexpected_match.pdf"
+  - unexpected_match_txt:
+      type: file
+      description: |
+        Flagged unexpected matches
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*_unexpected_match.txt"
+  - unexpected_mismatch_pdf:
+      type: file
+      description: |
+        Unexpected mismatch plots
+        Structure: [ val(meta), path(pdf) ]
+      pattern: "*_unexpected_mismatch.pdf"
+  - unexpected_mismatch_txt:
+      type: file
+      description: |
+        Flagged unexpected mismatches
+        Structure: [ val(meta), path(txt) ]
+      pattern: "*_unexpected_mismatch.txt"
 authors:
   - "@anoronh4"
 maintainers:
