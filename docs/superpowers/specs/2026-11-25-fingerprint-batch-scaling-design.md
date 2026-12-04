@@ -248,6 +248,19 @@ fp.tsv × N ─► COMBINE ─┬─ <dp>DPfilter_ALL_FP.txt   published, byte-i
    - keep tags accurate, since the `fingerprint/*` tests chain from `gbcms`.
 7. **Scale run:** synthetic sets of 10,000 and 50,000 samples at 18,517 loci, run on IRIS through `hpcgate submit`. Record wall time and peak memory for each step, and use them to set TRACE's resource values. Real data is not used in testing.
 
+   **Status, 2026-12-03: not run.** `hpcgate submit` refused the bundled job script (built by `tests/fingerprint_scaling/iris/bundle_scale_test.sh`) as "rule-check answer text", which looks like a false positive on the embedded R code. The refusal has been reported to the tacet maintainer.
+
+   Until the run happens, TRACE's resource values come from code-review measurements and estimates at 50,000 samples:
+
+   | Step                                       | Peak memory  | Basis     |
+   | ------------------------------------------ | ------------ | --------- |
+   | `combine`                                  | about 23 GB  | estimated |
+   | `correlation`                              | about 10 GB  | estimated |
+   | `mislabels`, matrix mode at 10,000 samples | 8.5 GB       | measured  |
+   | `mislabels`, pair mode                     | about 6.4 GB | estimated |
+
+   Replace these with measured values once the scale test can run.
+
 ## Error handling
 
 - Each script validates its inputs up front and exits non-zero with a clear message.
