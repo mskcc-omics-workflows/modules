@@ -85,6 +85,8 @@ print(paste("Run ID: ",poolID, sep = ""))
 ## Sample and patient are read as text so names such as 010 keep their zeros.
 sample_sheet = read.csv(samplesheetpath,header = T, sep = ",", check.names = F,
                         colClasses = c(sample = "character", patient = "character"))
+## A blank patient means no patient: the sample is left out, and str_pad keeps NA as NA.
+sample_sheet$patient[is.na(sample_sheet$patient) | trimws(sample_sheet$patient) == ""] <- NA
 sample_sheet = sample_sheet %>% select(sample, patient, is_donor) %>% unique()
 sample_sheet$patient = str_pad(sample_sheet$patient, 8, pad = "0")
 colnames(sample_sheet) = c("Sample","Patient","IsDonor")
@@ -149,6 +151,7 @@ if (matrix_mode) {
   close(con)
   close(out)
   pair_file <- fread(pairs_tmp, sep = "\t", colClasses = c(Sample1 = "character", Sample2 = "character"))
+  unlink(pairs_tmp)
   summary_table <- fread(args$summary, sep = "\t", colClasses = "character", na.strings = "")
   n_samples <- as.numeric(summary_table[category == "n_samples", count])
   if (length(n_samples) != 1 || is.na(n_samples)) {
@@ -203,9 +206,6 @@ if (matrix_mode) {
   match_counts <- summary_counts("different_patient")
   mismatch_counts <- summary_counts("same_patient")
 }
-counts_mean <- function(d) sum(d$value * d$n) / sum(d$n)
-counts_sd <- function(d) sqrt(sum(d$n * (d$value - counts_mean(d))^2) / (sum(d$n) - 1))
-
 draw_mismatch_scatter <- n_samples <= max_scatter
 draw_match_scatter <- draw_mismatch_scatter && matrix_mode
 

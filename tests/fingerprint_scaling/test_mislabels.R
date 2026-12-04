@@ -111,13 +111,38 @@ check("a group with no same-patient pairs runs", re$status == 0)
 check("its mismatch table is the header only", length(readLines(file.path(empty, "e_unexpected_mismatch.txt"))) == 1)
 check("its mismatch PDF exists", pdf_pages(file.path(empty, "e_unexpected_mismatch.pdf")) >= 1)
 
-# 0.1.0 byte-identity with donors. 0.1.0 reads is_donor with read.csv, which makes a
-# column of only true/false a logical (so no donor is ever found); a third value
-# keeps it as text, so "true" is really matched.
+# 0.1.0 byte-identity with donors. read.csv keeps the true/false column as text, so
+# "true" matches in both versions; the "unknown" values are only a non-donor filler.
 donor_flags <- ifelse(seq_along(s) %% 3 == 0, "true", "unknown")
 write_sheet(file.path(many, "donor_sheet.csv"), s, paste0("q", seq_along(s) %% 4), donor_flags)
 dn <- compare_with_reference("donor", many, "m", file.path(many, "donor_sheet.csv"))
 check("donor case: Donor Present is reported", any(grepl("Donor Present", readLines(file.path(dn$new, "donor_unexpected_match.txt")))))
+
+# A blank patient means "no patient": the sample is dropped, as in 0.1.0, not pooled with
+# other blanks. c correlates highly with everything, so a shared blank patient would show.
+blank <- new_dir("mis_blank")
+s <- c("a", "b", "c", "d")
+r <- matrix(0.05, 4, 4, dimnames = list(s, s)); diag(r) <- 1
+r["a", "b"] <- r["b", "a"] <- 0.30
+r["c", c("a", "b", "d")] <- r[c("a", "b", "d"), "c"] <- 0.95
+write_matrices(blank, "b", r, matrix(80, 4, 4, dimnames = dimnames(r)))
+write_sheet(file.path(blank, "sheet.csv"), s, c("1", "1", "", "2"))
+bl <- compare_with_reference("blank", blank, "b", file.path(blank, "sheet.csv"))
+check("blank patient: the sample is left out of the tables",
+      !any(grepl("(^|\t)c(\t|$)", readLines(file.path(bl$new, "blank_unexpected_match.txt")))))
+blank_pairs <- file.path(blank, "bp_pairs.tsv.gz")
+con <- gzfile(blank_pairs, "w")
+writeLines(c("Sample1\tSample2\tCorrelation\tObservation",
+             "a\tb\t0.3\t80", "a\tc\t0.95\t80", "b\tc\t0.95\t80", "c\td\t0.95\t80"), con)
+close(con)
+blank_summary <- file.path(blank, "bp_summary.tsv")
+writeLines(c("category\tbin\tcount", "n_samples\t\t4"), blank_summary)
+bpm <- new_dir("mis_blank_pair")
+bpr <- run(BIN$mislabels, c("-r", "blank", "-o", bpm, "-i", file.path(blank, "sheet.csv"), "-p", blank_pairs, "-s", blank_summary))
+check("blank patient: pair mode runs", bpr$status == 0)
+check("blank patient: the tables are the same in pair mode",
+      same_bytes(file.path(bl$new, "blank_unexpected_match.txt"), file.path(bpm, "blank_unexpected_match.txt")) &&
+      same_bytes(file.path(bl$new, "blank_unexpected_mismatch.txt"), file.path(bpm, "blank_unexpected_mismatch.txt")))
 
 # Numeric-looking sample names keep their zeros. 0.1.0 fails on these, so there is no reference run.
 num <- new_dir("mis_numeric")
