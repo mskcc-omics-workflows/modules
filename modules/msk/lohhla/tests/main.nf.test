@@ -1,0 +1,131 @@
+nextflow_process {
+
+    name "Test Process LOHHLA"
+    script "../main.nf"
+    process "LOHHLA"
+
+    tag "modules"
+    tag "modules_msk"
+    tag "lohhla"
+
+    test("lohhla - tumor normal bam - hla loss") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'hg008' ], // meta map
+                    file(params.test_data_mskcc['lohhla']['tumor_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['tumor_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_calls'], checkIfExists: true),
+                    0.99, // purity
+                    3     // ploidy
+                ]
+                input[1] = [
+                    file(params.test_data_mskcc['lohhla']['hla_fasta'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_dat'], checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                {
+                    // HG008-T has lost the A*03:01-B*07:02-C*07:02 haplotype. Copy-number
+                    // values jitter slightly between runs (LOHHLA realignment), so check
+                    // ranges here and snapshot only the stable columns.
+                    def lines  = path(process.out.hla_loss.get(0).get(1)).readLines()
+                    def header = lines[0].split('\t') as List
+                    def rows   = lines.drop(1).collect { line ->
+                        [header, line.split('\t') as List].transpose().collectEntries()
+                    }
+                    def lost   = rows.collect { it.LossAllele == it.HLA_A_type1 ? it.HLA_type1copyNum_withBAF : it.HLA_type2copyNum_withBAF }*.toDouble()
+                    def kept   = rows.collect { it.KeptAllele == it.HLA_A_type1 ? it.HLA_type1copyNum_withBAF : it.HLA_type2copyNum_withBAF }*.toDouble()
+                    assert rows.size() == 2 // one row each for HLA-A and HLA-B (no HLA-C, see README)
+                    assert lost.every { it < 0.5 }
+                    assert kept.every { it > 2.0 && it < 4.5 }
+                    assert rows*.PVal*.toDouble().every { it < 1e-10 }
+                    assert snapshot(
+                        rows.collect { [ it.HLA_A_type1, it.HLA_A_type2, it.LossAllele, it.KeptAllele, it.numMisMatchSitesCov, it.propSupportiveSites ] },
+                        path(process.out.integer_cpn.get(0).get(1)).readLines().size(),
+                        process.out.pdf.collect { meta, pdfs -> [ meta, [pdfs].flatten().collect { file(it).name } ] },
+                        process.out.rdata.collect { meta, rdata -> [ meta, [rdata].flatten().collect { file(it).name } ] },
+                        process.out.versions
+                    ).match()
+                }
+            )
+        }
+
+    }
+
+    test("lohhla - empty purity and ploidy - fails") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'hg008' ], // meta map
+                    file(params.test_data_mskcc['lohhla']['tumor_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['tumor_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_calls'], checkIfExists: true),
+                    [],
+                    []
+                ]
+                input[1] = [
+                    file(params.test_data_mskcc['lohhla']['hla_fasta'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_dat'], checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('LOHHLA requires tumor purity and ploidy') }
+            )
+        }
+
+    }
+
+    test("lohhla - tumor normal bam - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'hg008' ], // meta map
+                    file(params.test_data_mskcc['lohhla']['tumor_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['tumor_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_calls'], checkIfExists: true),
+                    0.99, // purity
+                    3     // ploidy
+                ]
+                input[1] = [
+                    file(params.test_data_mskcc['lohhla']['hla_fasta'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_dat'], checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+}

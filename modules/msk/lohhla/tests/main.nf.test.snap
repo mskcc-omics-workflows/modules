@@ -1,0 +1,135 @@
+{
+    "lohhla - tumor normal bam - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008.10.DNA.HLAlossPrediction_CI.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008.10.DNA.IntegerCPN_CI.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008_tumor.minCoverage_10.HLA.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008_tumor.hla_a.tmp.data.plots.RData:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    "versions.yml:md5,2cd31a8f2546df736ccf1898f26517da"
+                ],
+                "hla_loss": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008.10.DNA.HLAlossPrediction_CI.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "integer_cpn": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008.10.DNA.IntegerCPN_CI.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "pdf": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008_tumor.minCoverage_10.HLA.pdf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "rdata": [
+                    [
+                        {
+                            "id": "hg008"
+                        },
+                        "hg008_tumor.hla_a.tmp.data.plots.RData:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,2cd31a8f2546df736ccf1898f26517da"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-02T22:08:37.554765389",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "lohhla - tumor normal bam - hla loss": {
+        "content": [
+            [
+                [
+                    "hla_a_02_01_01_01",
+                    "hla_a_03_01_01_01",
+                    "hla_a_03_01_01_01",
+                    "hla_a_02_01_01_01",
+                    "118",
+                    "100"
+                ],
+                [
+                    "hla_b_07_02_01",
+                    "hla_b_15_01_01_01",
+                    "hla_b_07_02_01",
+                    "hla_b_15_01_01_01",
+                    "92",
+                    "100"
+                ]
+            ],
+            83,
+            [
+                [
+                    {
+                        "id": "hg008"
+                    },
+                    [
+                        "hg008_tumor.minCoverage_10.HLA.pdf"
+                    ]
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "hg008"
+                    },
+                    [
+                        "hg008_tumor.hla_a.tmp.data.plots.RData",
+                        "hg008_tumor.hla_b.tmp.data.plots.RData"
+                    ]
+                ]
+            ],
+            [
+                "versions.yml:md5,2cd31a8f2546df736ccf1898f26517da"
+            ]
+        ],
+        "timestamp": "2026-12-02T22:08:29.465035116",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

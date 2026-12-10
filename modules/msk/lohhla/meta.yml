@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "lohhla"
+description: |
+  Estimate allele-specific copy number and loss of heterozygosity (LOH) of the
+  HLA class I genes (HLA-A, -B, -C) from a tumor/normal BAM pair using LOHHLA.
+
+  Requirements and behaviour:
+    - Tumor `purity` and `ploidy` are required; the module fails if either
+      is missing or empty. They are written to the LOHHLA copy-number file so
+      integer copy number can be estimated.
+    - HLA calls are read in HLA-HD `*_final.result.txt` format: rows starting
+      with A/B/C, alleles in columns 2-3, `-` for no second allele. They are
+      converted to LOHHLA names (e.g. `HLA-A*02:01:01` -> `hla_a_02_01_01`).
+    - BAMs must be GRCh37 with `6`-style contig names (LOHHLA extracts
+      hard-coded b37 HLA coordinates).
+    - Defaults `--minCoverageFilter 10 --gatkDir /picard-tools
+      --novoDir /opt/conda/bin` can be overridden through `ext.args`.
+      `--cleanUp FALSE` is always set so outputs are retained.
+    - LOHHLA 1.1.7 writes the first gene's row of the HLAlossPrediction table
+      twice; the module removes the duplicate.
+keywords:
+  - hla
+  - loh
+  - copy number
+  - immunology
+  - tumor/normal
+tools:
+  - "lohhla":
+      description:
+        "LOHHLA (Loss Of Heterozygosity in Human Leukocyte Antigen) determines
+        HLA allele-specific copy number and loss from tumor/normal sequencing data."
+      homepage: "https://github.com/mskcc/lohhla"
+      documentation: "https://github.com/mskcc/lohhla/blob/master/README.md"
+      tool_dev_url: "https://github.com/mskcc/lohhla"
+      doi: "10.1016/j.cell.2017.10.001"
+      licence:
+        - "Academic Non-commercial"
+      identifier: ""
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - tumor_bam:
+        type: file
+        description: Tumor BAM file (GRCh37, `6`-style contig names)
+        pattern: "*.bam"
+        ontologies:
+          - edam: http://edamontology.org/format_2572
+    - tumor_bai:
+        type: file
+        description: Tumor BAM index
+        pattern: "*.bai"
+        ontologies:
+          - edam: http://edamontology.org/format_3327
+    - normal_bam:
+        type: file
+        description: Matched normal BAM file (GRCh37, `6`-style contig names)
+        pattern: "*.bam"
+        ontologies:
+          - edam: http://edamontology.org/format_2572
+    - normal_bai:
+        type: file
+        description: Matched normal BAM index
+        pattern: "*.bai"
+        ontologies:
+          - edam: http://edamontology.org/format_3327
+    - hla_calls:
+        type: file
+        description: HLA class I calls in HLA-HD `*_final.result.txt` format
+        pattern: "*.txt"
+        ontologies: []
+    - purity:
+        type: float
+        description: Tumor purity (cellular fraction, 0-1), e.g. from FACETS
+    - ploidy:
+        type: float
+        description: Tumor ploidy, e.g. from FACETS
+  - - hla_fasta:
+        type: file
+        description: |
+          FASTA of HLA class I allele sequences, e.g. Polysolver
+          `abc_complete.fasta` (also in the container at
+          `/lohhla/data/abc_complete.fasta`)
+        pattern: "*.{fasta,fa}"
+        ontologies:
+          - edam: http://edamontology.org/format_1929
+    - hla_dat:
+        type: file
+        description: |
+          IMGT/HLA `hla.dat` with allele exon boundaries, used for plotting
+          (also in the container at `/lohhla/data/hla.dat`)
+        pattern: "*.dat"
+        ontologies: []
+output:
+  hla_loss:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.DNA.HLAlossPrediction_CI.txt":
+          type: file
+          description: |
+            Per-gene HLA loss predictions with confidence intervals. When every
+            locus is homozygous, LOHHLA writes
+            `<prefix>.All_HLA_alleles_homozygous.DNA.HLAlossPrediction_CI.txt` instead.
+          pattern: "*.DNA.HLAlossPrediction_CI.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475
+  integer_cpn:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.DNA.IntegerCPN_CI.txt":
+          type: file
+          description: Per-position allele-specific integer copy number estimates
+          pattern: "*.DNA.IntegerCPN_CI.txt"
+          ontologies:
+            - edam: http://edamontology.org/format_3475
+  pdf:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "Figures/*.pdf":
+          type: file
+          description: HLA coverage and allelic imbalance plots
+          pattern: "Figures/*.pdf"
+          ontologies:
+            - edam: http://edamontology.org/format_3508
+  rdata:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "Figures/*.RData":
+          type: file
+          description: Intermediate R plotting data, if retained by LOHHLA
+          pattern: "Figures/*.RData"
+          ontologies: []
+  versions:
+    - versions.yml:
+        type: file
+        description: File containing software versions
+        pattern: "versions.yml"
+        ontologies:
+          - edam: http://edamontology.org/format_3750
+authors:
+  - "@johnoooh"
+maintainers:
+  - "@johnoooh"
