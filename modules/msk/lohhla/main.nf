@@ -4,8 +4,8 @@ process LOHHLA {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'docker://mskcc.jfrog.io/omicswf-docker-prod-local/mskcc-omics-workflows/lohhla:0.0.1':
-        'mskcc.jfrog.io/omicswf-docker-prod-local/mskcc-omics-workflows/lohhla:0.0.1' }"
+        'docker://ghcr.io/mskcc-omics-workflows/lohhla:0.0.1':
+        'ghcr.io/mskcc-omics-workflows/lohhla:0.0.1' }"
 
     input:
     tuple val(meta), path(tumor_bam), path(tumor_bai), path(normal_bam), path(normal_bai), path(hla_calls), val(purity), val(ploidy)
@@ -23,7 +23,7 @@ process LOHHLA {
 
     script:
     def args    = task.ext.args ?: ''
-    prefix      = task.ext.prefix ?: "${meta.id}"
+    def prefix  = task.ext.prefix ?: "${meta.id}"
     if (purity == null || purity == [] || ploidy == null || ploidy == []) {
         error("LOHHLA requires tumor purity and ploidy for '${meta.id}'.")
     }
@@ -78,7 +78,7 @@ process LOHHLA {
     """
 
     stub:
-    prefix      = task.ext.prefix ?: "${meta.id}"
+    def prefix  = task.ext.prefix ?: "${meta.id}"
     def VERSION = '1.1.7'
     """
     mkdir -p Figures
