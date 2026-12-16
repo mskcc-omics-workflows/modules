@@ -3,6 +3,7 @@ nextflow_process {
     name "Test Process LOHHLA"
     script "../main.nf"
     process "LOHHLA"
+    config "./nextflow.config"
 
     tag "modules"
     tag "modules_msk"
@@ -89,6 +90,72 @@ nextflow_process {
             assertAll(
                 { assert process.failed },
                 { assert process.errorReport.contains('LOHHLA requires tumor purity and ploidy') }
+            )
+        }
+
+    }
+
+    test("lohhla - NA purity - fails") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'hg008' ], // meta map
+                    file(params.test_data_mskcc['lohhla']['tumor_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['tumor_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bam'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['normal_bai'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_calls'], checkIfExists: true),
+                    'NA', // FACETS-style sentinel
+                    3
+                ]
+                input[1] = [
+                    file(params.test_data_mskcc['lohhla']['hla_fasta'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_dat'], checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains("got purity='NA'") }
+            )
+        }
+
+    }
+
+    test("lohhla - untyped hla calls - fails") {
+
+        when {
+            process {
+                """
+                input[0] = Channel.of('A\\tNot typed\\tNot typed\\nB\\tNot typed\\tNot typed\\nC\\t-\\t-\\n')
+                    .collectFile(name: 'untyped_final.result.txt')
+                    .map { calls -> [
+                        [ id:'hg008' ], // meta map
+                        file(params.test_data_mskcc['lohhla']['tumor_bam'], checkIfExists: true),
+                        file(params.test_data_mskcc['lohhla']['tumor_bai'], checkIfExists: true),
+                        file(params.test_data_mskcc['lohhla']['normal_bam'], checkIfExists: true),
+                        file(params.test_data_mskcc['lohhla']['normal_bai'], checkIfExists: true),
+                        calls,
+                        0.99, // purity
+                        3     // ploidy
+                    ] }
+                input[1] = [
+                    file(params.test_data_mskcc['lohhla']['hla_fasta'], checkIfExists: true),
+                    file(params.test_data_mskcc['lohhla']['hla_dat'], checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('no typed HLA-A/B/C alleles') }
             )
         }
 

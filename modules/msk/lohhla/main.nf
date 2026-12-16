@@ -24,8 +24,13 @@ process LOHHLA {
     script:
     def args    = task.ext.args ?: ''
     def prefix  = task.ext.prefix ?: "${meta.id}"
-    if (purity == null || purity == [] || ploidy == null || ploidy == []) {
-        error("LOHHLA requires tumor purity and ploidy for '${meta.id}'.")
+    // Reject missing values and sentinels (NA, NaN, '', []) as well as out-of-range numbers
+    def purity_s  = purity?.toString()
+    def ploidy_s  = ploidy?.toString()
+    def purity_n  = purity_s?.isBigDecimal() ? purity_s.toBigDecimal() : null
+    def ploidy_n  = ploidy_s?.isBigDecimal() ? ploidy_s.toBigDecimal() : null
+    if (purity_n == null || ploidy_n == null || purity_n <= 0 || purity_n > 1 || ploidy_n <= 0) {
+        error("LOHHLA requires tumor purity and ploidy for '${meta.id}' (0 < purity <= 1, ploidy > 0); got purity='${purity}', ploidy='${ploidy}'.")
     }
     // LOHHLA names each region after its BAM (basename minus '.bam') and matches the
     // copy-number row name against the tumor region, so stage both BAMs under fixed names.
@@ -38,15 +43,19 @@ process LOHHLA {
     ln -sf \$(readlink -f ${normal_bam}) ${normal_id}.bam
     ln -sf \$(readlink -f ${normal_bai}) ${normal_id}.bam.bai
 
-    # HLA-HD style calls (A/B/C rows, alleles in columns 2-3, '-' for no second allele)
-    # -> one LOHHLA allele per line, e.g. HLA-A*02:01:01 -> hla_a_02_01_01
-    grep '^[ABC]' ${hla_calls} \\
-        | cut -f 2-3 \\
-        | tr '\\t' '\\n' \\
-        | grep -v '^-\$' \\
+    # HLA-HD style calls (A/B/C rows, alleles in columns 2-3; '-' for no second allele,
+    # 'Not typed' for an untyped gene) -> one LOHHLA allele per line,
+    # e.g. HLA-A*02:01:01 -> hla_a_02_01_01. Only real HLA-A/B/C allele names are kept.
+    awk -F '\\t' '\$1 == "A" || \$1 == "B" || \$1 == "C" { print \$2; print \$3 }' ${hla_calls} \\
+        | { grep -E '^HLA-[ABC][*]' || true; } \\
         | sed -e 's/HLA-/hla_/' -e 's/[*:]/_/g' \\
         | tr '[:upper:]' '[:lower:]' \\
         > ${prefix}.hla_alleles.txt
+    if [ ! -s ${prefix}.hla_alleles.txt ]; then
+        echo "ERROR: no typed HLA-A/B/C alleles in ${hla_calls}" >&2
+        exit 1
+    fi
+    echo "LOHHLA input: \$(wc -l < ${prefix}.hla_alleles.txt) HLA class I alleles from ${hla_calls}" >&2
 
     printf "tumorPurity\\ttumorPloidy\\n${tumor_id}\\t${purity}\\t${ploidy}\\n" > ${prefix}.copynumber.txt
 
@@ -58,7 +67,6 @@ process LOHHLA {
         --HLAfastaLoc ${hla_fasta} \\
         --HLAexonLoc ${hla_dat} \\
         --CopyNumLoc ${prefix}.copynumber.txt \\
-        --minCoverageFilter 10 \\
         --gatkDir /picard-tools \\
         --novoDir /opt/conda/bin \\
         ${args} \\
@@ -78,13 +86,17 @@ process LOHHLA {
     """
 
     stub:
+    def args    = task.ext.args ?: ''
     def prefix  = task.ext.prefix ?: "${meta.id}"
     def VERSION = '1.1.7'
+    // LOHHLA puts --minCoverageFilter (default 30) in its output names
+    def mincov_match = args =~ /--minCoverageFilter\s+(\d+)/
+    def mincov  = mincov_match ? mincov_match[0][1] : '30'
     """
     mkdir -p Figures
-    touch ${prefix}.10.DNA.HLAlossPrediction_CI.txt
-    touch ${prefix}.10.DNA.IntegerCPN_CI.txt
-    touch Figures/${prefix}_tumor.minCoverage_10.HLA.pdf
+    touch ${prefix}.${mincov}.DNA.HLAlossPrediction_CI.txt
+    touch ${prefix}.${mincov}.DNA.IntegerCPN_CI.txt
+    touch Figures/${prefix}_tumor.minCoverage_${mincov}.HLA.pdf
     touch Figures/${prefix}_tumor.hla_a.tmp.data.plots.RData
 
     cat <<-END_VERSIONS > versions.yml

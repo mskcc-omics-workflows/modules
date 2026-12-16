@@ -5,17 +5,21 @@ description: |
   HLA class I genes (HLA-A, -B, -C) from a tumor/normal BAM pair using LOHHLA.
 
   Requirements and behaviour:
-    - Tumor `purity` and `ploidy` are required; the module fails if either
-      is missing or empty. They are written to the LOHHLA copy-number file so
-      integer copy number can be estimated.
-    - HLA calls are read in HLA-HD `*_final.result.txt` format: rows starting
-      with A/B/C, alleles in columns 2-3, `-` for no second allele. They are
-      converted to LOHHLA names (e.g. `HLA-A*02:01:01` -> `hla_a_02_01_01`).
+    - Tumor `purity` and `ploidy` are required: the module fails unless
+      0 < purity <= 1 and ploidy > 0 (missing, empty, `NA` or `NaN` fail).
+      They are written to the LOHHLA copy-number file so integer copy number
+      can be estimated.
+    - HLA calls are read in HLA-HD `*_final.result.txt` format: rows `A`/`B`/`C`,
+      alleles in columns 2-3, `-` for no second allele, `Not typed` for an
+      untyped gene. Only `HLA-A/B/C*` names are kept and converted to LOHHLA
+      names (e.g. `HLA-A*02:01:01` -> `hla_a_02_01_01`); the module fails if
+      none remain.
     - BAMs must be GRCh37 with `6`-style contig names (LOHHLA extracts
       hard-coded b37 HLA coordinates).
-    - Defaults `--minCoverageFilter 10 --gatkDir /picard-tools
-      --novoDir /opt/conda/bin` can be overridden through `ext.args`.
-      `--cleanUp FALSE` is always set so outputs are retained.
+    - LOHHLA options go in `ext.args`, e.g. `--minCoverageFilter 10`
+      (LOHHLA's own default is 30; it appears in output file names).
+      `--gatkDir /picard-tools --novoDir /opt/conda/bin` (container paths) and
+      `--cleanUp FALSE` are always set.
     - LOHHLA 1.1.7 writes the first gene's row of the HLAlossPrediction table
       twice; the module removes the duplicate.
 keywords:
