@@ -12,7 +12,7 @@
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,a318b0e353ee4f7b3d88cf64420f5118"
+                    "versions.yml:md5,3c169930862885182798a8626f8015e3"
                 ],
                 "json": [
                     [
@@ -24,7 +24,7 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,a318b0e353ee4f7b3d88cf64420f5118"
+                    "versions.yml:md5,3c169930862885182798a8626f8015e3"
                 ]
             }
         ],
@@ -47,7 +47,7 @@
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,a318b0e353ee4f7b3d88cf64420f5118"
+                    "versions.yml:md5,3c169930862885182798a8626f8015e3"
                 ],
                 "json": [
                     [
@@ -59,7 +59,7 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,a318b0e353ee4f7b3d88cf64420f5118"
+                    "versions.yml:md5,3c169930862885182798a8626f8015e3"
                 ]
             }
         ],
@@ -78,11 +78,11 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_patient_test_input.json:md5,51695207f45b5bbd64d5e80ab67965ba"
+                        "test_patient_test_input.json:md5,6578c69193fc114f3d0b9f11448737e2"
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,a318b0e353ee4f7b3d88cf64420f5118"
+                    "versions.yml:md5,3c169930862885182798a8626f8015e3"
                 ],
                 "json": [
                     [
@@ -90,11 +90,11 @@
                             "id": "test",
                             "single_end": false
                         },
-                        "test_patient_test_input.json:md5,51695207f45b5bbd64d5e80ab67965ba"
+                        "test_patient_test_input.json:md5,6578c69193fc114f3d0b9f11448737e2"
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,a318b0e353ee4f7b3d88cf64420f5118"
+                    "versions.yml:md5,3c169930862885182798a8626f8015e3"
                 ]
             }
         ],
