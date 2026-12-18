@@ -1,76 +1,74 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neosv"
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
+name: "gbcms"
 description:
-  NEOSV is a program that takes a bedpe and outputs puntitave neoantiegns
-  created from structural variants.  It has been modified so that it outputs fastas
-  for later processing ny netmhcpan.
+  This module wraps GetBaseCountsMultiSample, which calculates the base
+  counts in multiple BAM files for all the sites in a given VCF file or MAF file
 keywords:
-  - immune
-  - neosv
-  - genomics
+  - basecount
+  - bams
+  - vcf
 tools:
-  - "neosv":
+  - "gbcms":
       description:
-        " Runs a modified version of NeoSV and outputs two multifastas. \
-        \ One for mutated and another for wild type neoantigens"
-      homepage: "https://genomebiology.biomedcentral.com/articles/10.1186/s13059-023-03005-9"
-      documentation: "https://github.com/ysbioinfo/NeoSV"
-      licence: ["MIT"]
-      identifier: ""
+        "Calculate the base counts in multiple BAM files for all the sites
+        in a given VCF file or MAF file"
+      homepage: "https://github.com/msk-access/GetBaseCountsMultiSample"
+      documentation: "https://github.com/msk-access/GetBaseCountsMultiSample/blob/master/README.md"
 
+      identifier: ""
 input:
   # Only when we have meta
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:sample1, single_end:false ]`
-    - inputBedpe:
+          e.g. `[ id:test, single_end:false ]`
+    - bam:
         type: file
-        description: Bedpe output by Tempo or SV caller
-        pattern: "*.{bedpe}"
-    - hlaString:
+        description:
+          Input bam file, in the format of SAMPLE_NAME:BAM_FILE. This paramter
+          need to be specified at least once
+        pattern: "*.bam"
+    - bambai:
+        type: file
+        description: Index of Bam
+        pattern: "*.bai"
+    - variant_file:
+        type: file
+        description:
+          Input variant file in TCGA maf format. --maf or --vcf need to be
+          specified at least once. But --maf and --vcf are mutually exclusive
+        pattern: "*.{maf,vcf}"
+    - output:
         type: string
-        description: HLA string made by generatehlastring.   It is comma separated
-  - - gtf:
+        description: Output file
+  - - fasta:
         type: file
-        description: Ensemble gtf resource file
-        pattern: "*.{gtf.gz}"
-    - cdna:
+        description: Input reference sequence file
+        pattern: "*.fasta"
+  - - fastafai:
         type: file
-        description: cDNA resource fasta
-        pattern: "*.{cdna.all.fa.gz}"
+        description: Index of the reference Fasta
+        pattern: "*.fai"
 output:
-  #Only when we have meta
-  - mutOut:
+  - variant_file:
       - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.SV.MUT.fa":
           type: file
-          description: Mutated SV sequences in a multifasta
-          pattern: "*.SV.MUT.fa"
-  - wtOut:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.SV.WT.fa":
+          description:
+            base counts in multiple BAM files for all the sites in a given
+            VCF file or MAF file
+          pattern: "*.{vcf,maf}"
+      - "*.{vcf,maf}":
           type: file
-          description: WT sequences in a multifasta
-          pattern: "*.SV.WT.fa"
+          description:
+            base counts in multiple BAM files for all the sites in a given
+            VCF file or MAF file
+          pattern: "*.{vcf,maf}"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@johnoooh"
-  - "@nikhil"
-maintainers:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
 
