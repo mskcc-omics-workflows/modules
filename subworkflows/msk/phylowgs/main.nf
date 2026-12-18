@@ -10,16 +10,16 @@ workflow PHYLOWGS {
 
     main:
 
-    ch_versions = Channel.empty()
+    ch_versions = channel.empty()
 
     ch_genelevel = ch_input_maf_and_genelevel
-                        .map{
-                            new Tuple(it[0],it[2])
+                        .map{ row ->
+                            [row[0],row[2]]
                         }
 
     ch_maf = ch_input_maf_and_genelevel
-                        .map{
-                            new Tuple(it[0],it[1])
+                        .map{ row ->
+                            [row[0],row[1]]
                         }
 
     PHYLOWGS_PARSECNVS(ch_genelevel)
@@ -50,19 +50,19 @@ workflow PHYLOWGS {
 }
 
 def join_maf_with_cnv(maf,cnv) {
-        maf_channel = maf
-            .map{
-                new Tuple(it[0].id,it)
+        def maf_channel = maf
+            .map{ row ->
+                [row[0].id,row]
                 }
-        cnv_channel = cnv
-            .map{
-                new Tuple(it[0].id,it)
+        def cnv_channel = cnv
+            .map{ row ->
+                [row[0].id,row]
                 }
-        mergedWithKey = maf_channel
+        def mergedWithKey = maf_channel
             .join(cnv_channel)
-        merged = mergedWithKey
-            .map{
-                new Tuple(it[1][0],it[1][1],it[2][1])
+        def merged = mergedWithKey
+            .map{ row ->
+                [row[1][0],row[1][1],row[2][1]]
             }
         return merged
 

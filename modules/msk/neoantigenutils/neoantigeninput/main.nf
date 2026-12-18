@@ -1,7 +1,7 @@
 process NEOANTIGENUTILS_NEOANTIGENINPUT {
     tag "$meta.id"
-    label 'process_single'
-    container "ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.4.0"
+    label 'process_medium'
+    container "ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.4"
 
     input:
     tuple val(meta),  path(inputMaf),      path(inputBedpe, arity: '0..*'),    path(hlaFile)
@@ -22,8 +22,10 @@ process NEOANTIGENUTILS_NEOANTIGENINPUT {
     def patientid = task.ext.cohort ?: "${meta.id}_patient"
     def cohort = task.ext.cohort ?: "${meta.id}_cohort"
     def bedpe = inputBedpe ? "--bedpe_file ${inputBedpe}": ""
+    def pyensemblCacheDir = params.pyensembl_cache_dir ?: '$PWD/.pyensembl_cache'
 
     """
+        export PYENSEMBL_CACHE_DIR="${pyensemblCacheDir}"
         tree_folder_name=\$(basename -s .zip "${phyloWGSfolder}")
         mkdir \$tree_folder_name
         unzip ${phyloWGSfolder} -d \$tree_folder_name
@@ -46,9 +48,9 @@ process NEOANTIGENUTILS_NEOANTIGENINPUT {
         ${args}
 
         cat <<-END_VERSIONS > versions.yml
-        "${task.process}":
-            neoantigeninput: \$(echo \$(generate_input.py -v))
-        END_VERSIONS
+	"${task.process}":
+	    neoantigeninput: \$(echo \$(generate_input.py -v))
+	END_VERSIONS
     """
 
     stub:
@@ -61,8 +63,8 @@ process NEOANTIGENUTILS_NEOANTIGENINPUT {
         touch ${patientid}_${id}_input.json
 
         cat <<-END_VERSIONS > versions.yml
-        "${task.process}":
-            neoantigeninput: \$(echo \$(generate_input.py -v))
-        END_VERSIONS
+	"${task.process}":
+	    neoantigeninput: \$(echo \$(generate_input.py -v))
+	END_VERSIONS
     """
 }
