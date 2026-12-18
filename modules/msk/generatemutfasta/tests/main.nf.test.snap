@@ -10,7 +10,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.MUT.sequences.fa:md5,3d2ff66590a4329f9a24e03bdf84e0ab"
+                    "test.MUT.sequences.fa:md5,c6ca4ae56a0b335d43c60b719e2549ec"
                 ]
             ],
             [
@@ -19,7 +19,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.WT.sequences.fa:md5,4bfcfc4d29d01ddc4108f39350936228"
+                    "test.WT.sequences.fa:md5,a4ce79b3b4de736678c89bbfc90c9790"
                 ]
             ],
             "test_generate_mut_fasta.log"

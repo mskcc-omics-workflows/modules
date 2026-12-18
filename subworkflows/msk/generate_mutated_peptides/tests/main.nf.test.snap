@@ -1,8 +1,8 @@
 {
     "generate_mutated_peptides - maf,hla,sv,fa,gff3,gtf - fa,str,log": {
         "content": [
-            "test.MUT.sequences.fa:md5,3d2ff66590a4329f9a24e03bdf84e0ab",
-            "test.WT.sequences.fa:md5,4bfcfc4d29d01ddc4108f39350936228",
+            "test.MUT.sequences.fa:md5,c6ca4ae56a0b335d43c60b719e2549ec",
+            "test.WT.sequences.fa:md5,a4ce79b3b4de736678c89bbfc90c9790",
             "test_generate_mut_fasta.log",
             "test.SV.MUT.fa:md5,d740aaf8844d5e9c9395dfc91c759016",
             "test.SV.WT.fa:md5,c5accb51d0fe87782e3b3152df46e586",
@@ -16,8 +16,8 @@
     },
     "generate_mutated_peptides - maf,hla,fa,gff3,gtf - fa,str,log": {
         "content": [
-            "test.MUT.sequences.fa:md5,3d2ff66590a4329f9a24e03bdf84e0ab",
-            "test.WT.sequences.fa:md5,4bfcfc4d29d01ddc4108f39350936228",
+            "test.MUT.sequences.fa:md5,c6ca4ae56a0b335d43c60b719e2549ec",
+            "test.WT.sequences.fa:md5,a4ce79b3b4de736678c89bbfc90c9790",
             "test_generate_mut_fasta.log",
             "HLA-A24:02,HLA-A24:02,HLA-B39:01,HLA-B39:01,HLA-C07:01,HLA-C06:02\n"
         ],
@@ -85,8 +85,8 @@
                     ]
                 ],
                 "6": [
-                    "versions.yml:md5,114c668534b59a86ea2ddcb47298020f",
                     "versions.yml:md5,1fa6d346cee06ebfc0cf4a371024ff06",
+                    "versions.yml:md5,28fd86a79a8cd0cb66298d301636a387",
                     "versions.yml:md5,2df764f07b1e77cc872f988761b019d2",
                     "versions.yml:md5,54cd4cafaa39b828310717013bd7d7d0"
                 ],
@@ -136,8 +136,8 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,114c668534b59a86ea2ddcb47298020f",
                     "versions.yml:md5,1fa6d346cee06ebfc0cf4a371024ff06",
+                    "versions.yml:md5,28fd86a79a8cd0cb66298d301636a387",
                     "versions.yml:md5,2df764f07b1e77cc872f988761b019d2",
                     "versions.yml:md5,54cd4cafaa39b828310717013bd7d7d0"
                 ],
