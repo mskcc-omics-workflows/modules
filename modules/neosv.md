@@ -28,9 +28,9 @@ NEOSV is a program that takes a bedpe and outputs puntitave neoantiegns created 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
 | mutOut | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
-| mutOut | *.net.in.txt | file | Mutated SV sequences in a multifasta | *.net.in.txt |
+| mutOut | *.SV.MUT.fa | file | Mutated SV sequences in a multifasta | *.SV.MUT.fa |
 | wtOut | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
-| wtOut | *.WT.net.in.txt | file | WT sequences in a multifasta | *.WT.net.in.txt |
+| wtOut | *.SV.WT.fa | file | WT sequences in a multifasta | *.SV.WT.fa |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
 ## Authors
