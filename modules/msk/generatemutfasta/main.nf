@@ -1,7 +1,7 @@
 process GENERATEMUTFASTA {
     tag "$meta.id"
     label 'process_single'
-    container "ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.1"
+    container "ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.4"
 
     input:
     tuple val(meta),  path(inputMaf)
