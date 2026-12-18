@@ -1,19 +1,16 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "netmhcpan4"
-description: Predicts binding of neoantigen peptides
+name: "genotypevariants_all"
+description: write your description here
 keywords:
-  - immune
-  - netmhcpan
-  - genomics
+  - genotype
+  - bams
+  - maf
 tools:
-  - "netmhcpan":
-      description:
-        " Runs netMHCpan and outputs tsvs and STDout for mutated and wild
-        type neoantigens"
-      homepage: "https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/"
-      documentation: "https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/"
+  - "genotypevariants":
+      description: "module supports genotyping and merging small variants (SNV and INDELS)."
+      documentation: "https://genotype-variants.readthedocs.io/en/latest/"
       licence: ["MIT"]
-      identifier: biotools:netmhcpan
+      identifier: ""
 
 input:
   # Only when we have meta
@@ -21,66 +18,72 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:sample1, single_end:false ]`
-    - inputFasta:
+          e.g. `[ id:sample1, patient:patient_1 ]`
+    - bam_standard:
+        type: file
+        description: Full path to standard bam file.
+        pattern: "*.{bam}"
+    - bai_standard:
         type: file
         description:
-          Multifasta containing Mutated peptides or Wildtype peptides generated
-          from generatemutfasta
-        pattern: "*.{fa}"
-    - inputSVFasta:
+          Requires the standard .bai file is present at same location as
+          the bam file.
+        pattern: "*.{bai}"
+    - bam_duplex:
+        type: file
+        description: Full path to duplex bam file.
+        pattern: "*.{bam}"
+    - bai_duplex:
         type: file
         description:
-          Multifasta containing Mutated peptides or Wildtype peptides from
-          NeoSV
-        pattern: "*.{fa}"
-    - hlaString:
-        type: string
+          Requires the duplex .bai file is present at same location as the
+          bam file.
+        pattern: "*.{bai}"
+    - bam_simplex:
+        type: file
+        description: Full path to simplex bam file.
+        pattern: "*.{bam}"
+    - bai_simplex:
+        type: file
         description:
-          HLA string formatted by generatehlastring.  Typically a comma separated
-          string of HLAs.
-    - inputType:
-        type: string
-        description:
-          Allows netmhcpan to run in parallel. Should be MUT or WT, it
-          will kick off two jobs. make a Channel.Of(MUT,WT) outside the module as
-          an input. Running them in series is kicked off by putting in anything other
-          than MUT or WT.
-        pattern: "WT,MUT"
+          Requires the simplex .bai file is present at same location as the
+          bam file.
+        pattern: "*.{bai}"
+    - maf:
+        type: file
+        description: Full path to small variants input file in MAF format
+        pattern: "*.{maf}"
+  - - fasta:
+        type: file
+        description: The reference fasta file
+        pattern: "*.fasta"
+  - - fai:
+        type: file
+        description: Index of reference fasta file
+        pattern: "*.fasta.fai"
 output:
   #Only when we have meta
-  - xls:
-      - output_meta:
+  - maf:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.xls":
+            e.g. `[ id:sample1, patient:patient_1 ]`
+      - "*.maf":
           type: file
-          description: XLS file of netMHC. A poorly formated file of neoantigens. This contains the MUT or WT antigens
-          pattern: "*.WT.xls,*.MUT.xls"
-  - netmhcpanoutput:
-      - output_meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-          pattern: "*.WT.netmhcpan.output,*.MUT.netmhcpan.output"
-      - "*.netmhcpan.output":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-          pattern: "*.WT.netmhcpan.output,*.MUT.netmhcpan.output"
+          description:
+            Genotyped maf for each bam provided and a merged genotyped maf.
+            The mafs will be labelled with patient identifier or sample identifier as
+            the prefix, and end with the type of bam (duplex, simplex, or standard). The
+            sample identifier is prioritized.
+          pattern: "*.{mafs}"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
 maintainers:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
 
