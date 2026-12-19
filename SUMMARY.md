@@ -60,6 +60,7 @@
 * [genotypevariants](modules/genotypevariants/README.md)
   * [genotypevariants_all](modules/genotypevariants/genotypevariants_all.md)
 * [generatemutfasta](modules/generatemutfasta.md)
+* [snppileup](modules/snppileup.md)
 
 ## Subworkflows
 
