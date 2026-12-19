@@ -31,7 +31,7 @@ Run netmhcpan and netmhcstabpan in parallel.
 
 | Output | Type | Description | Pattern |
 |--------|------|-------------|---------|
-| tsv | file | Channel containing TSV files Structure: [ val(meta), path(tsv) ]  | *.tsv |
+| tsv | file | channel containing TSV files Structure: [ val(meta), path(tsv) ]  | *.tsv |
 | versions | file | File containing software versions Structure: [ path(versions.yml) ]  | versions.yml |
 
 ## Authors

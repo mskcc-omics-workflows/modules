@@ -1,33 +1,36 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
-name: "neoantigen_editing"
-description: Compute fitness and quality of the neoantigens
+name: "netmhcstabandpan"
+description: Run netmhcpan and netmhcstabpan in parallel.
 keywords:
-  - neoantigenediting
-  - neoantigens
-  - fitness
+  - peptides
+  - netmhc
+  - neoantigen
+  - tsv
 components:
-  - neoantigenediting/computefitness
-  - neoantigenediting/aligntoiedb
+  - netmhc3
+  - netmhcpan4
+  - netmhcstabpan
+  - neoantigenutils/formatnetmhcpan
 input:
-  - neoantigenInput_ch:
+  - ch_fasta_and_hla:
       type: file
       description: |
-        The input channel containing the json formatted for NeoantigenEditing by the neoantigeninput module
-        Structure: [ val(meta), path(json) ]
-      pattern: "*.{json}"
-  - iedbfasta:
+        The input channel containing the fasta and hla files
+        Structure: [ val(meta), path(mut_fasta), path(wt_fasta), path(hla) ]
+      pattern: "*.{fa/txt}"
+  - ch_sv_fasta:
       type: file
       description: |
-        The input channel containing the IEDB fasta file
-        Structure: [ val(meta), path(fasta) ]
-      pattern: "*.{fasta}"
+        The input channel containing the structural variant fasta files
+        Structure: [ val(meta), path(sv_mut_fasta), path(sv_wt_fasta) ]
+      pattern: "*.{fa}"
 output:
-  - annotated_output:
+  - tsv:
       type: file
       description: |
-        channel containing annpotated json output with neoantigen quality
-        Structure: [ val(meta), [ annotated_json ] ]
-      pattern: "*.json"
+        channel containing TSV files
+        Structure: [ val(meta), path(tsv) ]
+      pattern: "*.tsv"
   - versions:
       type: file
       description: |
@@ -35,7 +38,7 @@ output:
         Structure: [ path(versions.yml) ]
       pattern: "versions.yml"
 authors:
-  - "@johnoooh"
+  - "@nikhil"
 maintainers:
-  - "@johnoooh"
+  - "@nikhil"
 
