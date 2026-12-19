@@ -75,4 +75,5 @@ generate_mutated_peptides
 genome_nexus
 phylowgs
 traceback
+neoantigen_editing
 

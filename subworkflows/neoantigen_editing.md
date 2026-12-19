@@ -28,7 +28,7 @@ Compute fitness and quality of the neoantigens
 
 | Output | Type | Description | Pattern |
 |--------|------|-------------|---------|
-| annotated_output | file | Channel containing annpotated json output with neoantigen quality Structure: [ val(meta), [ annotated_json ] ]  | *.json |
+| annotated_output | file | channel containing annpotated json output with neoantigen quality Structure: [ val(meta), [ annotated_json ] ]  | *.json |
 | versions | file | File containing software versions Structure: [ path(versions.yml) ]  | versions.yml |
 
 ## Authors
