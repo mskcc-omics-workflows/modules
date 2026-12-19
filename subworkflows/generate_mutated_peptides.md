@@ -16,8 +16,7 @@ Generate mutated peptides from an annotated MAF
 | Components |
 | ---------- |
 | mutalyzer/retriever |
-| generatemutfasta/1.2 |
-| neoantigenutils/generatemutfasta |
+| generatemutfasta |
 
 ## Inputs
 
