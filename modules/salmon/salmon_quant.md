@@ -22,22 +22,23 @@ gene/transcript quantification with Salmon
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
 | meta | map | Groovy Map containing sample information e.g. [ id:test, single_end:false ]  |  |
-| reads | file | List of input FastQ files for single-end or paired-end data. Multiple single-end fastqs or pairs of paired-end fastqs are handled.  |  |
 | index | file | The index file |  |
 
 ## Outputs
 
-| Output | Type | Description | Pattern |
-|--------|------|-------------|---------|
-| results | directory | Folder containing the quantification results for a specific sample | ${prefix}.salmon.quant |
-| quant | file | File containing the sample quantification results | ${meta.id}.quant.sf |
-| versions | file | File containing software versions | versions.yml |
+| Output | Suboutput | Type | Description | Pattern |
+|--------|-----------|------|-------------|---------|
+| results | meta | directory | Folder containing the quantification results for a specific sample | ${prefix}.salmon.quant |
+| results | ${meta.id}.salmon.quant | directory | Folder containing the quantification results for a specific sample | ${prefix}.salmon.quant |
+| quant | meta | file | File containing the sample quantification results | ${meta.id}.quant.sf |
+| quant | ${meta.id}.quant.sf | file | File containing the sample quantification results | ${meta.id}.quant.sf |
+| versions | versions.yml | file | File containing software versions | versions.yml |
 
 ## Authors
 
-@kevinmenden, @drpatelh
+@nikhil
 
 ## Maintainers
 
-@kevinmenden, @drpatelh
+@nikhil
 
