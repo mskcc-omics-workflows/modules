@@ -29,7 +29,7 @@ Subworkflow to perform conversion of VCF to MAF and annotation of said MAF file.
 
 | Output | Type | Description | Pattern |
 |--------|------|-------------|---------|
-| maf | file | Channel containing output converted and annotated MAF file Structure: [ val(meta), path(maf) ]  |  |
+| maf | file | channel containing output converted and annotated MAF file Structure: [ val(meta), path(maf) ]  |  |
 | versions | file | File containing software versions Structure: [ path(versions.yml) ]  | versions.yml |
 
 ## Authors

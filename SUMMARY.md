@@ -72,4 +72,5 @@
 * [neoantigen\_editing](subworkflows/neoantigen_editing.md)
 netmhcstabandpan
 generate_mutated_peptides
+genome_nexus
 

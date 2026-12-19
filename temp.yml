@@ -1,52 +1,40 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neoantigenediting_computefitness"
-description: Compute fitness of the neoantigens
-keywords:
-  - neoantigenediting
-  - neoantigens
-  - fitness
-tools:
-  - "neoantigenediting":
-      description:
-        "Code for computing neoantigen qualities and for performing clone
-        composition predictions."
-      homepage: "https://www.nature.com/articles/s41586-022-04735-9"
-      tool_dev_url: "https://github.com/LukszaLab/NeoantigenEditing"
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "genome_nexus"
 
-      identifier: ""
+description: Subworkflow to perform conversion of VCF to MAF and annotation of said MAF file.
+keywords:
+  - annotate
+  - convert
+  - vcf
+  - maf
+  - genome_nexus
+
+components:
+  - genomenexus/vcf2maf
+  - genomenexus/annotationpipeline
+
 input:
-  - - meta:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:sample1, single_end:false ]`
-    - patient_data:
-        type: file
-        description: Patient data consisting of mutation, neoantigen, and tree information
-        pattern: "*.json"
-    - alignment_file:
-        type: file
-        description: IEDB alignment file
-        pattern: "iedb_alignments_*.txt"
+  - ch_vcf:
+      type: file
+      description: |
+        The input channel containing the input VCF file
+        Structure: [ val(meta), path(vcf) ]
 
 output:
-  - annotated_output:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*_annotated.json":
-          type: file
-          description: Output containing neoantigen quality scores
-          pattern: "*_annotated.json"
+  - maf:
+      type: file
+      description: |
+        channel containing output converted and annotated MAF file
+        Structure: [ val(meta), path(maf) ]
+
   - versions:
-      - versions.yml:
-          type: file
-          description: File containing software versions
-          pattern: "versions.yml"
+      type: file
+      description: |
+        File containing software versions
+        Structure: [ path(versions.yml) ]
+      pattern: "versions.yml"
 authors:
-  - "@nikhil"
+  - "@rnaidu"
 maintainers:
-  - "@nikhil"
+  - "@rnaidu"
 
