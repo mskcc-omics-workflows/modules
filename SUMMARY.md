@@ -59,6 +59,7 @@
   * [mutalyzer_retriever](modules/mutalyzer/mutalyzer_retriever.md)
 * [genotypevariants](modules/genotypevariants/README.md)
   * [genotypevariants_all](modules/genotypevariants/genotypevariants_all.md)
+* [generatemutfasta](modules/generatemutfasta.md)
 
 ## Subworkflows
 
