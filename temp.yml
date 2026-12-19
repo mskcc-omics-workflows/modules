@@ -1,17 +1,15 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "netmhc3"
-description: Predicts binding of neoantigen peptides
+name: "pvmaf_concat"
+description: a flexible command for concatenating maf files
 keywords:
-  - immune
-  - netmhc
+  - sort
+  - example
   - genomics
 tools:
-  - "netmhc3":
-      description:
-        "Runs netMHC and outputs tsvs and STDout for mutated and wild type
-        neoantigens"
-      homepage: "https://services.healthtech.dtu.dk/services/netmhc-4.1/"
-      documentation: "https://services.healthtech.dtu.dk/services/netmhc-4.1/"
+  - "pvmaf":
+      description: "provides a variety of commands for manipulating mafs."
+      homepage: "https://github.com/msk-access/postprocessing_variant_calls"
+      documentation: "https://cmo-ci.gitbook.io/postprocessing_variant_calls/"
       licence: ["MIT"]
       identifier: ""
 
@@ -21,85 +19,30 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:sample1, single_end:false ]`
-    - inputFasta:
+          e.g. `[ id:sample1, patient:patient1 ]`
+    - maf_files:
         type: file
-        description:
-          Multifasta containing Mutated peptides or Wildtype peptides generated
-          from generatemutfasta
-        pattern: "*.{fa}"
-    - inputSVFasta:
-        type: file
-        description:
-          Multifasta containing Mutated peptides or Wildtype peptides from
-          NeoSV
-        pattern: "*.{fa}"
-    - hlaString:
-        type: string
-        description:
-          HLA string formatted by generatehlastring.  Typically a comma separated
-          string of HLAs.
-    - inputType:
-        type: string
-        description:
-          Allows netmhc to run in parallel. Should be MUT or WT, it
-          will kick off two jobs. make a channel.Of(MUT,WT) outside the module as
-          an input. Running them in series is kicked off by putting in anything other
-          than MUT or WT.
-        pattern: "WT,MUT"
+        description: list of maf files to concatenate
+        pattern: "*.{maf}"
 output:
   #Only when we have meta
-  - netmhcoutput:
-      - output_meta:
+  - maf:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.netmhc.output":
+            e.g. `[ id:sample1, patient:patient1 ]`
+      - "*.maf":
           type: file
-          description:
-            STDOUT file of netMHC.  A poorly formated file of neoantigens.  This
-            contains either the MUT or WT neoantigens. Neoantigenutils contains a parser
-            for this file.
-          pattern: "*.WT.netmhc.output,*.MUT.netmhc.output"
-
-  - xls:
-      - output_meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.xls":
-          type: file
-          description:
-            XLS file of netMHC. A poorly formated file of neoantigens. This
-            contains the MUT or WT antigens
-          pattern: "*.WT.xls,*.MUT.xls"
-
-  - netmhc_hla_files:
-      - output_meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.hla_*.txt":
-          type: file
-          description:
-            STDOUT file of netMHC.  A poorly formated file of neoantigens.  This
-            contains either the MUT or WT neoantigens. Neoantigenutils contains a parser
-            for this file.
-          pattern: "*.hla_accepted.txt,*.hla_rejected.txt"
-
+          description: concatenated maf file
+          pattern: "*.{maf}"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
-
 authors:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
 maintainers:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
 

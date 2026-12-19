@@ -21,15 +21,14 @@ a flexible command for concatenating maf files
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
 | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, patient:patient1 ]`  |  |
-| maf_files | file | list of maf files to concatenate | *.{maf} |
 
 ## Outputs
 
-| Output | Type | Description | Pattern |
-|--------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, patient:patient1 ]`  |  |
-| versions | file | File containing software versions | versions.yml |
-| maf | file | concatenated maf file | *.{maf} |
+| Output | Suboutput | Type | Description | Pattern |
+|--------|-----------|------|-------------|---------|
+| maf | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, patient:patient1 ]`  |  |
+| maf | *.maf | file | concatenated maf file | *.{maf} |
+| versions | versions.yml | file | File containing software versions | versions.yml |
 
 ## Authors
 
