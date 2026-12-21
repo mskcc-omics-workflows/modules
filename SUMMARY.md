@@ -66,6 +66,7 @@
   * [gbcmsrs_normalize](modules/gbcmsrs/gbcmsrs_normalize.md)
   * [gbcmsrs_merge](modules/gbcmsrs/gbcmsrs_merge.md)
   * [gbcmsrs_buildgtfcache](modules/gbcmsrs/gbcmsrs_buildgtfcache.md)
+* [hlahd](modules/hlahd.md)
 
 ## Subworkflows
 
