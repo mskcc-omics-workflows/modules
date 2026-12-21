@@ -20,7 +20,7 @@ This module wraps MuTect v.1.1.5 software, which generates VCF files and standar
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ tumor_id:tumor_sample, normal_id:normal_sample ]` |  |
+| meta | map | Groovy Map containing sample information e.g. `[ tumor_id:'tumor_sample', normal_id:'normal_sample' ]` |  |
 | bed_file | file | Input BED file | *.{bed} |
 
 ## Outputs
