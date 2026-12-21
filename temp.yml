@@ -1,74 +1,50 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "netmhcstabpan"
-description:
-  Runs netMHCpan and netMHCstabpan and outputs STDout for mutated and wild
-  type neoantigens"
+name: "ppflagfixer"
+## TODO nf-core: Add a description of the module and list keywords
+description: pplag-fixer for a single bam file
 keywords:
-  - immune
-  - netmhcstabpan
-  - netMHCstabpan
-  - genomics
+  - ppflag
+  - fixer
+  - bams
 tools:
-  - "netmhcstabpan":
-      description:
-        " Runs netMHCstabpan and netMHCpan then outputs tsvs and STDout for
-        mutated and wild type neoantigens"
-      homepage: "https://services.healthtech.dtu.dk/services/NetMHCstabpan-1.0/"
-      documentation: "https://services.healthtech.dtu.dk/services/NetMHCstabpan-1.0/"
-      licence: ["MIT"]
-      identifier: ""
+  - "htstools":
+      description: "Contains tools to process bam files for downstream copy number analysis."
+      homepage: "https://github.com/mskcc/htstools"
+      documentation: "https://github.com/mskcc/htstools"
 
+      identifier: ""
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:sample1, single_end:false ]`
-    - inputFasta:
+          e.g. `[ id:sample_name ]`
+    - process_bam:
         type: file
-        description:
-          Multifasta containing Mutated peptides or Wildtype peptides generated
-          from generatemutfasta
-        pattern: "*.{fa}"
-    - inputSVFasta:
+        description: Sorted BAM/CRAM/SAM file
+        pattern: "*.{bam,cram,sam}"
+    - process_bam_index:
         type: file
-        description:
-          Multifasta containing Mutated peptides or Wildtype peptides from
-          NeoSV
-        pattern: "*.{fa}"
-    - hlaString:
-        type: string
-        description: HLA in string format. e.g. HLA-A24:02
-    - inputType:
-        type: string
-        description:
-          Allows netmhcstabpan to run in parallel. Should be MUT or WT,
-          it will kick off two jobs. make a channel.Of(MUT,WT) outside the module
-          as an input. Running them in series is kicked off by putting in anything other
-          than MUT or WT.
-        pattern: "WT,MUT"
+        description: "Index of the process bam file"
+        pattern: "*.bai"
 output:
-  - netmhcstabpanoutput:
-      - output_meta:
+  - ppflag_bam:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.netmhcstabpan.output":
+            e.g. `[ id:sample_name ]`
+      - ppflag.*.bam:
           type: file
-          description:
-            STDOUT file of netMHCstabpan runs for MUT and WT.  A poorly formated
-            file of neoantigens. Neoantigenutils contains a parser for this file
-          pattern: "*.WT.netmhcstabpan.output,*.MUT.netmhcstabpan.output"
+          description: Sorted BAM/CRAM/SAM file
+          pattern: "*.{bam,cram,sam}"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@huyu335"
 maintainers:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@huyu335"
 
