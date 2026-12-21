@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
-name: "gbcmsrs_merge"
+name: "gbcmsrs_normalize"
 description:
-  Merge per-BAM-type genotyped MAFs (e.g. duplex/simplex) produced by gbcms
-  into a single type-prefixed output
+  Normalize variants (left-align and validate REF against the reference
+  genome) without counting, using gbcms
 keywords:
-  - merge
-  - genotyping
+  - normalize
+  - variants
+  - vcf
   - maf
-  - duplex
 tools:
   - "gbcms":
       description:
@@ -25,33 +25,34 @@ input:
         description: |
           Groovy Map containing sample information
           e.g. `[ id:test ]`
-    - types:
-        type: string
-        description:
-          List of BAM-type labels (e.g. `[duplex, simplex]`), parallel
-          to `mafs`, used to prefix the count columns of each input MAF. At least 2
-          required.
-    - mafs:
+    - variants:
         type: file
-        description:
-          List of genotyped MAF files to merge, parallel to `types`. At least
-          2 required.
-        pattern: "*.maf"
+        description: Input variant file in VCF or MAF format
+        pattern: "*.{vcf,maf}"
+        ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome FASTA file
+        pattern: "*.{fasta,fa}"
+        ontologies: []
+  - - fasta_fai:
+        type: file
+        description: Index of the reference genome FASTA file
+        pattern: "*.fai"
         ontologies: []
 output:
-  - merged:
+  - normalized:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:test ]`
-      - "*.merged.maf":
+      - "*.normalized.tsv":
           type: file
-          description:
-            Outer-joined MAF with type-prefixed count columns from all input
-            MAFs
-          pattern: "*.merged.maf"
-          ontologies: []
+          description: TSV file with original and left-aligned/normalized variant coordinates
+          pattern: "*.normalized.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   - versions:
       - versions.yml:
           type: file

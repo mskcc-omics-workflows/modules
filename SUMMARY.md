@@ -63,6 +63,7 @@
 * [snppileup](modules/snppileup.md)
 * [ppflagfixer](modules/ppflagfixer.md)
 * [gbcmsrs](modules/gbcmsrs/README.md)
+  * [gbcmsrs_normalize](modules/gbcmsrs/gbcmsrs_normalize.md)
   * [gbcmsrs_merge](modules/gbcmsrs/gbcmsrs_merge.md)
   * [gbcmsrs_buildgtfcache](modules/gbcmsrs/gbcmsrs_buildgtfcache.md)
 
