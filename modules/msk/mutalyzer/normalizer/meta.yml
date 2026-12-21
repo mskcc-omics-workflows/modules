@@ -26,7 +26,7 @@ input:
         pattern: "*.:.*"
   - - mutalyzer_cache:
         type: file
-        description: Mutalyzer cache TAR archive used by the normalizer
+        description: Mutatalyzer cache to use with the normalizer
         pattern: "*.tar.gz"
 output:
   - normalized_model:

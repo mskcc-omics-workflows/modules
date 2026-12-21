@@ -28,13 +28,20 @@ components:
   - samtools/fastq
   - hlahd
 input:
-  - ch_bam:
+  - meta:
       type: map
       description: |
-        Input channel containing sample metadata and a coordinate-sorted BAM
-        with its index.
-        Structure: [ val(meta), path(bam), path(bai) ]
-      pattern: "*.{bam,bai}"
+        Groovy Map containing sample information.
+        e.g. [ id:'sample_01', single_end:false ]
+  - bam:
+      type: file
+      description: |
+        Input BAM file. Must be coordinate-sorted and indexed.
+      pattern: "*.bam"
+  - bai:
+      type: file
+      description: BAM index file.
+      pattern: "*.bai"
   - skip_revert_sam:
       type: boolean
       description: |
@@ -45,14 +52,15 @@ output:
   - result:
       type: map
       description: |
-        Channel containing HLA-HD final allele calls.
-        Structure: [ val(meta), path(result/*_final.result.txt) ]
+        Groovy Map containing sample information.
+        Tab-separated HLA allele calls for all typed loci produced by
+        HLA-HD. One file per sample.
       pattern: "**/result/*_final.result.txt"
   - result_per_locus:
       type: map
       description: |
-        Channel containing per-locus HLA estimation files.
-        Structure: [ val(meta), path(result/*_*.est.txt) ]
+        Groovy Map containing sample information.
+        Per-locus HLA estimation files produced by HLA-HD.
       pattern: "**/result/*_*.est.txt"
   - versions:
       type: file

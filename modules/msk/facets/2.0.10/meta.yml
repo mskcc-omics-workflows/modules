@@ -76,7 +76,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_purity*png":
           type: file
-          description: The purity png file
+          description: The purity png file. In legacy output the file would match *.CNCF.png
           pattern: "*_purity*png"
   - purity_out:
       - meta:
@@ -86,7 +86,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_purity.out":
           type: file
-          description: The purity out file
+          description: The purity out file. Only in legacy output mode.
           pattern: "*_purity.out"
   - purity_cncf_txt:
       - meta:
@@ -96,7 +96,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_purity.cncf.txt":
           type: file
-          description: The purity cncf file
+          description: The purity cncf file. Only in legacy output mode.
           pattern: "*_purity.cncf.txt"
   - hisens_adjusted_seg:
       - meta:
@@ -136,7 +136,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_hisens*png":
           type: file
-          description: The hisens png file
+          description: The hisens png file. In legacy output the file would match *.CNCF.png
           pattern: "*_hisens*png"
   - hisens_out:
       - meta:
@@ -146,7 +146,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_hisens.out":
           type: file
-          description: The hisens out file
+          description: The hisense out file. Only in legacy output mode.
           pattern: "*_hisens.out"
   - hisens_cncf_txt:
       - meta:
@@ -156,7 +156,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_hisens.cncf.txt":
           type: file
-          description: The hisens cncf file
+          description: The hisens cncf file. Only in legacy output mode.
           pattern: "*_hisens.cncf.txt"
   - qc_txt:
       - meta:
@@ -196,7 +196,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "${meta.id}.txt":
           type: file
-          description: The facets output log file
+          description: The facets output log file. Format [id].txt
           pattern: "*.txt"
   - versions:
       - versions.yml:
