@@ -21,13 +21,13 @@ Generate the hla string for netmhc tools
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information. e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information. e.g. `[ id:'sample1', single_end:false ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| hlastring | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| hlastring | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
 ## Authors
