@@ -21,13 +21,13 @@ Merge per-BAM-type genotyped MAFs (e.g. duplex/simplex) produced by gbcms into a
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:test ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'test' ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| merged | meta | map | Groovy Map containing sample information e.g. `[ id:test ]`  |  |
+| merged | meta | map | Groovy Map containing sample information e.g. `[ id:'test' ]`  |  |
 | merged | *.merged.maf | file | Outer-joined MAF with type-prefixed count columns from all input MAFs | *.merged.maf |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
