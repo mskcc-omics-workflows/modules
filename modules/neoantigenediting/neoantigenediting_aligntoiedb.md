@@ -20,14 +20,14 @@ Align neoantigens to the IEDB file
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | iedb_fasta | file | IEDB epitopes used for analysis | *.fasta |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| iedb_alignment | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| iedb_alignment | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | iedb_alignment | iedb_alignments_*.txt | file | IEDB alignment file | iedb_alignments_*.txt |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
