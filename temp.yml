@@ -1,56 +1,57 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neoantigenutils_formatnetmhcpan"
-description:
-  Takes the standard out of netmhcpan tools and converts them to a tsv
-  for downstream processing
-keywords:
-  - neoantigen
-  - tsv
-  - peptides
-  - netmhc
-tools:
-  - neoantigen_utils:
-      description: "Collection of helper scripts for neoantigen processing"
-      documentation: "https://github.com/mskcc-omics-workflows/modules"
-      licence: [""]
-      identifier: ""
+name: "genomenexus_annotationpipeline"
 
+description:
+  DSL2 module to perform annotation of a MAF file type using the genomenexus
+  suite of conversion and annotation tools.
+keywords:
+  - annotate
+  - vcf
+  - maf
+  - genomenexus
+  - genomics
+tools:
+  - "genomenexus":
+      description:
+        "DSL2 module to perform an annotation of MAF file type using the
+        genomenexus suite of conversion and annotation tools."
+      homepage: "https://github.com/genome-nexus/genome-nexus-annotation-pipeline/"
+      documentation: "https://github.com/genome-nexus/.github/blob/main/profile/README.md"
+
+      identifier: ""
 input:
+  # Only when we have meta
   - - meta:
         type: map
         description: |
-          Groovy Map containing sample information.
-          typeMut indicated if a mutated fasta was used
-          fromStab indicates if the output was from netmhcstabpan
-          e.g. `[ id:sample1, typeMut: false, fromStab: false ]`
-    - netmhcPanOutput:
+          Groovy Map containing sample information
+          e.g. `[ id:test ]`
+    - input_maf:
         type: file
-        description:
-          STDOUT file of netMHCstabpan or netMHC runs for MUT and WT.  A poorly formated
-          file of neoantigens.
-        pattern: "*.WT.*.output,*.MUT.*.output"
+        description: input MAF file
+        pattern: "*.{maf}"
 output:
-  - netMHCpanreformatted:
+  #Only when we have meta
+  - annotated_maf:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.tsv":
-          type: file
-          description:
-            A reformatted file of neoantigens and their binding affinities
-            output by netmhcpan or netmhcstabpan.  This contains the wild type antigens
-          pattern: "*.{tsv}"
+            e.g. `[ id:test ]`
+          pattern: "*_annotated.{maf}"
+      - "*.maf":
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:test ]`
+          pattern: "*_annotated.{maf}"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@rnaidu"
 maintainers:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@rnaidu"
 
