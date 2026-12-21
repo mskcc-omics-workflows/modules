@@ -30,19 +30,19 @@ input:
         description: Input variant file in VCF or MAF format
         pattern: "*.{vcf,maf}"
         ontologies: []
-  - fasta:
-      type: file
-      description: Reference genome FASTA file
-      pattern: "*.{fasta,fa}"
-      ontologies: []
-  - fasta_fai:
-      type: file
-      description: Index of the reference genome FASTA file
-      pattern: "*.fai"
-      ontologies: []
+  - - fasta:
+        type: file
+        description: Reference genome FASTA file
+        pattern: "*.{fasta,fa}"
+        ontologies: []
+  - - fasta_fai:
+        type: file
+        description: Index of the reference genome FASTA file
+        pattern: "*.fai"
+        ontologies: []
 output:
-  normalized:
-    - - meta:
+  - normalized:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
@@ -53,13 +53,13 @@ output:
           pattern: "*.normalized.tsv"
           ontologies:
             - edam: http://edamontology.org/format_3475 # TSV
-  versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+          ontologies:
+            - edam: http://edamontology.org/format_3750 # YAML
 authors:
   - "@shahr"
 maintainers:

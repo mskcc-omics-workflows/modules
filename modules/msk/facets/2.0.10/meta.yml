@@ -98,7 +98,7 @@ output:
           type: file
           description: The purity cncf file. Only in legacy output mode.
           pattern: "*_purity.cncf.txt"
-    - hisens_adjusted_seg:
+  - hisens_adjusted_seg:
       - meta:
           type: map
           description: |
@@ -106,18 +106,18 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*hisens_diplogR.adjusted.seg":
           type: file
-        description: The hisens adjusted seg file
-        pattern: "*hisens_diplogR.adjusted.seg"
-    - hisens_unadjusted_seg:
+          description: The hisens adjusted seg file
+          pattern: "*hisens_diplogR.adjusted.seg"
+  - hisens_unadjusted_seg:
       - meta:
-        type: map
-        description: |
-        Groovy Map containing sample information
-        e.g. `[ id:'pair_id' ]`
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
       - "*hisens_diplogR.unadjusted.seg":
-        type: file
-        description: The hisens unadjusted seg file
-        pattern: "*hisens_diplogR.unadjusted.seg"
+          type: file
+          description: The hisens unadjusted seg file
+          pattern: "*hisens_diplogR.unadjusted.seg"
   - hisens_r_data:
       - meta:
           type: map
@@ -194,7 +194,7 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'pair_id' ]`
-      - ${meta.id}.txt:
+      - "${meta.id}.txt":
           type: file
           description: The facets output log file. Format [id].txt
           pattern: "*.txt"

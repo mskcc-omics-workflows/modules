@@ -45,33 +45,33 @@ input:
         ontologies:
           - edam: http://edamontology.org/format_1930
 output:
-  result:
-    - - meta:
+  - result:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - ${prefix}/result/${prefix}_final.result.txt:
+      - "${prefix}/result/${prefix}_final.result.txt":
           type: file
           description: Final HLA typing result file containing best-call alleles for all loci
           pattern: "**/result/*_final.result.txt"
-  result_per_locus:
-    - - meta:
+  - result_per_locus:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - ${prefix}/result/${prefix}_*.est.txt:
+      - "${prefix}/result/${prefix}_*.est.txt":
           type: file
           description: Per-locus HLA estimation files (one file per HLA gene)
           pattern: "**/result/*_*.est.txt"
-  versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+          ontologies:
+            - edam: http://edamontology.org/format_3750
 authors:
   - "@johnoooh"
 maintainers:
