@@ -1,68 +1,79 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
-name: "gbcmsrs_normalize"
-description:
-  Normalize variants (left-align and validate REF against the reference
-  genome) without counting, using gbcms
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "neoantigenutils_generatemutfasta"
+description: Generate the mutation fasta for netmhc tools
 keywords:
-  - normalize
-  - variants
-  - vcf
-  - maf
+  - neoantigen
+  - fasta
+  - netmhc
+  - mutation
+  - hgvsc
+  - Mutalyzer
 tools:
-  - "gbcms":
-      description:
-        "A high-performance, orientation-aware genotype counting system for
-        genomic variants (Rust rewrite of GetBaseCountsMultiSample)"
-      homepage: "https://github.com/msk-access/gbcms"
-      documentation: "https://msk-access.github.io/gbcms/"
-      tool_dev_url: "https://github.com/msk-access/gbcms"
-      licence: ["AGPL-3.0"]
+  - neoantigen_utils:
+      description: "Collection of helper scripts for neoantigen processing"
+      documentation: "https://github.com/mskcc-omics-workflows/modules"
+      licence: [""]
+      identifier: ""
+  - mutalyzer:
+      description: "A tool primarily designed to check descriptions of sequence variants according to the Human Genome Sequence Variation Society (HGVS) guidelines."
+      documentation: "https://mutalyzer.readthedocs.io/en/latest/"
+      licence: ["MIT"]
       identifier: ""
 
 input:
   - - meta:
         type: map
         description: |
-          Groovy Map containing sample information
-          e.g. `[ id:test ]`
-    - variants:
+          Groovy Map containing sample information.
+          e.g. `[ id:sample1, single_end:false ]`
+    - inputMaf:
         type: file
-        description: Input variant file in VCF or MAF format
-        pattern: "*.{vcf,maf}"
-        ontologies: []
-  - - fasta:
+        description: Maf outputtted by Tempo that was run through phyloWGS
+        pattern: "*.maf"
+  - - mutalyzer_cache:
         type: file
-        description: Reference genome FASTA file
-        pattern: "*.{fasta,fa}"
-        ontologies: []
-  - - fasta_fai:
-        type: file
-        description: Index of the reference genome FASTA file
-        pattern: "*.fai"
-        ontologies: []
+        description: Mutatalyzer cache to use with the normalizer
+        pattern: "*.tar.gz"
 output:
-  - normalized:
+  - mut_fasta:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:test ]`
-      - "*.normalized.tsv":
+            e.g. `[ id:sample1, single_end:false ]`
+      - "*_out/*.MUT.sequences.fa":
           type: file
-          description: TSV file with original and left-aligned/normalized variant coordinates
-          pattern: "*.normalized.tsv"
-          ontologies:
-            - edam: http://edamontology.org/format_3475 # TSV
+          description: Mutated fasta sequence
+          pattern: "*.MUT.sequences.fa"
+  - wt_fasta:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:sample1, single_end:false ]`
+      - "*_out/*.WT.sequences.fa":
+          type: file
+          description: Wildtype fasta sequence
+          pattern: "*.WT.sequences.fa"
+  - mut_fasta_log:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:sample1, single_end:false ]`
+      - "*_out/*_generate_mut_fasta.log":
+          type: file
+          description: Log file for the mutated fasta generation
+          pattern: "*_generate_mut_fasta.log"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
-          ontologies:
-            - edam: http://edamontology.org/format_3750 # YAML
 authors:
-  - "@shahr"
+  - "@johnoooh"
+  - "@nikhil"
 maintainers:
-  - "@buehlere"
-  - "@shahr"
+  - "@johnoooh"
+  - "@nikhil"
 
