@@ -20,13 +20,13 @@ Compute fitness of the neoantigens
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| annotated_output | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| annotated_output | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | annotated_output | *_annotated.json | file | Output containing neoantigen quality scores | *_annotated.json |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
