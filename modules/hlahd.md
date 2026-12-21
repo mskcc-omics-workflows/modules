@@ -32,15 +32,15 @@ break pairing and produce false allele calls.
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| result | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| result | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | result | ${prefix}/result/${prefix}_final.result.txt | file | Final HLA typing result file containing best-call alleles for all loci | **/result/*_final.result.txt |
-| result_per_locus | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| result_per_locus | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | result_per_locus | ${prefix}/result/${prefix}_*.est.txt | file | Per-locus HLA estimation files (one file per HLA gene) | **/result/*_*.est.txt |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
