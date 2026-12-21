@@ -1,91 +1,88 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neoantigenutils_neoantigeninput"
-description:
-  This module take several inputs to the Lukza neoantigen pipeline and
-  combines them into a single json file ready for input into their pipeline
+name: "genotypevariants_all"
+description: write your description here
 keywords:
-  - neoantigen
-  - aggregate
-  - genomics
+  - genotype
+  - bams
+  - maf
 tools:
-  - neoantigen_utils:
-      description: "Collection of helper scripts for neoantigen processing"
-      documentation: "https://github.com/mskcc-omics-workflows/modules"
-      licence: [""]
+  - "genotypevariants":
+      description: "module supports genotyping and merging small variants (SNV and INDELS)."
+      documentation: "https://genotype-variants.readthedocs.io/en/latest/"
+      licence: ["MIT"]
       identifier: ""
 
 input:
+  # Only when we have meta
   - - meta:
         type: map
         description: |
-          Groovy Map containing sample information.  Maybe cohort and patient_id as well?
-          e.g. `[ id:sample1, single_end:false ]`
-    - inputMaf:
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', patient:'patient_1' ]`
+    - bam_standard:
         type: file
-        description: Maf outputtted by Tempo that was run through phyloWGS
+        description: Full path to standard bam file.
+        pattern: "*.{bam}"
+    - bai_standard:
+        type: file
+        description:
+          Requires the standard .bai file is present at same location as
+          the bam file.
+        pattern: "*.{bai}"
+    - bam_duplex:
+        type: file
+        description: Full path to duplex bam file.
+        pattern: "*.{bam}"
+    - bai_duplex:
+        type: file
+        description:
+          Requires the duplex .bai file is present at same location as the
+          bam file.
+        pattern: "*.{bai}"
+    - bam_simplex:
+        type: file
+        description: Full path to simplex bam file.
+        pattern: "*.{bam}"
+    - bai_simplex:
+        type: file
+        description:
+          Requires the simplex .bai file is present at same location as the
+          bam file.
+        pattern: "*.{bai}"
+    - maf:
+        type: file
+        description: Full path to small variants input file in MAF format
         pattern: "*.{maf}"
-    - inputBedpe:
+  - - fasta:
         type: file
-        description: bedpe file containing SVs
-        pattern: "winners.{tsv}"
-    - hlaFile:
+        description: The reference fasta file
+        pattern: "*.fasta"
+  - - fai:
         type: file
-        description: HLA tsv outputtted by Polysolver
-        pattern: "winners.{tsv}"
-  - - meta2:
-        type: map
-        description: |
-          Groovy Map containing sample information.  Maybe cohort and patient_id as well?
-          e.g. `[ id:sample1, single_end:false ]`
-    - phyloWGSsumm:
-        type: file
-        description: Summ json outputtted by phyloWGS
-        pattern: "*.{json.gz}"
-    - phyloWGSmut:
-        type: file
-        description: Summary json outputtted by phyloWGS
-        pattern: "*.{json.gz}"
-    - phyloWGSfolder:
-        type: file
-        description: Folder of mutations in trees output by PhyloWGS
-        pattern: ".{zip}"
-  - - meta3:
-        type: map
-        description: |
-          Groovy Map containing sample information.  Maybe cohort and patient_id as well?
-          e.g. `[ id:sample1, single_end:false ]`
-    - mutNetMHCpan:
-        type: file
-        description:
-          tsv formatted output from netMHCpan with the mutated neoantigens
-          .
-        pattern: ".{tsv}"
-    - wtNetMHCpan:
-        type: file
-        description:
-          tsv formatted STDOUT file of netMHCpan.  A poorly formated file
-          of neoantigens.  This containes the wild type antigens
-        pattern: ".{tsv}"
+        description: Index of reference fasta file
+        pattern: "*.fasta.fai"
 output:
-  - json:
+  #Only when we have meta
+  - maf:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:sample1, single_end:false ]`
-      - "*.json":
+            e.g. `[ id:'sample1', patient:'patient_1' ]`
+      - "*.maf":
           type: file
-          description: output combined Json ready for input into the neoantigen pipeline
-          pattern: "*.{json}"
+          description:
+            Genotyped maf for each bam provided and a merged genotyped maf.
+            The mafs will be labelled with patient identifier or sample identifier as
+            the prefix, and end with the type of bam (duplex, simplex, or standard). The
+            sample identifier is prioritized.
+          pattern: "*.{mafs}"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
 maintainers:
-  - "@johnoooh"
-  - "@nikhil"
-
+  - "@buehlere"
