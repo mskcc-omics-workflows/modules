@@ -1,50 +1,48 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "ppflagfixer"
-## TODO nf-core: Add a description of the module and list keywords
-description: pplag-fixer for a single bam file
+name: "mutalyzer_retriever"
+description: Generate the mutalyzer cache from a genomic annotation data source
 keywords:
-  - ppflag
-  - fixer
-  - bams
+  - annotation
+  - fasta
+  - gff3
+  - Ensembl
+  - RefSeq
+  - Mutalyzer
 tools:
-  - "htstools":
-      description: "Contains tools to process bam files for downstream copy number analysis."
-      homepage: "https://github.com/mskcc/htstools"
-      documentation: "https://github.com/mskcc/htstools"
-
+  - mutalyzer:
+      description: "A tool primarily designed to check descriptions of sequence variants according to the Human Genome Sequence Variation Society (HGVS) guidelines."
+      documentation: "https://mutalyzer.readthedocs.io/en/latest/"
+      licence: ["MIT"]
       identifier: ""
+
 input:
   - - meta:
         type: map
         description: |
-          Groovy Map containing sample information
-          e.g. `[ id:sample_name ]`
-    - process_bam:
+          Groovy Map containing resource information
+          e.g. `[ id:resource_id ]`
+    - fasta:
         type: file
-        description: Sorted BAM/CRAM/SAM file
-        pattern: "*.{bam,cram,sam}"
-    - process_bam_index:
+        description: A gzipped Human fasta file, ideally compressed with bgzip
+        pattern: "*.{fa.gz,fasta.gz,fa.bgz,fasta.bgz}"
+    - gff3:
         type: file
-        description: "Index of the process bam file"
-        pattern: "*.bai"
+        description: Gff3 file representing human annotation
+        pattern: "*.gff3"
 output:
-  - ppflag_bam:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:sample_name ]`
-      - ppflag.*.bam:
+  - mutalyzer_cache:
+      - "*.tar.gz":
           type: file
-          description: Sorted BAM/CRAM/SAM file
-          pattern: "*.{bam,cram,sam}"
+          description: Mutatalyzer cache to use with the normalizer
+          pattern: "*.tar.gz"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@huyu335"
+  - "@nikhil"
 maintainers:
-  - "@huyu335"
+  - "@nikhil"
+  - "@johnoooh"
 
