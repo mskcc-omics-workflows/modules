@@ -23,7 +23,7 @@ Generate the mutalyzer cache from a genomic annotation data source
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing resource information e.g. `[ id:resource_id ]`  |  |
+| meta | map | Groovy Map containing resource information e.g. `[ id:'resource_id' ]`  |  |
 
 ## Outputs
 
