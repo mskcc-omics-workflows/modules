@@ -20,16 +20,16 @@ Predicts binding of neoantigen peptides
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| xls | output_meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| xls | output_meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | xls | *.xls | file | XLS file of netMHC. A poorly formated file of neoantigens. This contains the MUT or WT antigens | *.WT.xls,*.MUT.xls |
-| netmhcpanoutput | output_meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  | *.WT.netmhcpan.output,*.MUT.netmhcpan.output |
-| netmhcpanoutput | *.netmhcpan.output | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  | *.WT.netmhcpan.output,*.MUT.netmhcpan.output |
+| netmhcpanoutput | output_meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  | *.WT.netmhcpan.output,*.MUT.netmhcpan.output |
+| netmhcpanoutput | *.netmhcpan.output | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  | *.WT.netmhcpan.output,*.MUT.netmhcpan.output |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
 ## Authors
