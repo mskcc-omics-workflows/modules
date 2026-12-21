@@ -205,8 +205,34 @@ jobs:
         run: |
           echo ${{ matrix.tags }}
           mkdir -p ./${{ env.FEATURE_TYPE }}/$(dirname $MD_PATH)
+          YAML_FILE="${{ github.workspace }}/temp.yml"
+          if [[ "$FEATURE_TYPE" == "subworkflows" ]]; then
+            python - <<'PY'
+          import yaml
+
+          with open("temp.yml") as source:
+              metadata = yaml.safe_load(source)
+
+          components = metadata.get("components", [])
+          metadata["components"] = [
+              next(iter(component))
+              if (
+                  isinstance(component, dict)
+                  and len(component) == 1
+                  and isinstance(next(iter(component.values())), dict)
+                  and isinstance(next(iter(component.values())).get("git_remote"), str)
+              )
+              else component
+              for component in components
+          ]
+
+          with open("temp-for-converter.yml", "w") as destination:
+              yaml.safe_dump(metadata, destination, sort_keys=False)
+          PY
+            YAML_FILE="${{ github.workspace }}/temp-for-converter.yml"
+          fi
           python ${{ github.workspace }}/yaml_to_md.py all \
-            --yaml-file ${{ github.workspace }}/temp.yml \
+            --yaml-file "$YAML_FILE" \
             --output-file ./${{ env.FEATURE_TYPE }}/${{ env.MD_PATH }}.md \
             --schema-url https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/nextflow_schema/${{ env.FEATURE_TYPE }}/meta-schema.json \
             ${{ env.SUBWORKFLOW }}

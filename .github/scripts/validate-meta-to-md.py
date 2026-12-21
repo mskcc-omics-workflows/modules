@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import copy
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,28 @@ SCHEMA_BASE_URL = (
     "https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/"
     f"{CONVERTER_VERSION}/nextflow_schema"
 )
+
+
+def normalize_subworkflow_components(metadata):
+    if not isinstance(metadata, dict):
+        return metadata
+
+    components = metadata.get("components")
+    if not isinstance(components, list):
+        return metadata
+
+    normalized = copy.deepcopy(metadata)
+    normalized_components = []
+    for component in components:
+        if isinstance(component, dict) and len(component) == 1:
+            name, details = next(iter(component.items()))
+            if isinstance(details, dict) and isinstance(details.get("git_remote"), str):
+                normalized_components.append(name)
+                continue
+        normalized_components.append(component)
+
+    normalized["components"] = normalized_components
+    return normalized
 
 
 def main() -> int:
@@ -42,8 +65,14 @@ def main() -> int:
                     failures += 1
                     continue
 
+                conversion_metadata = (
+                    normalize_subworkflow_components(metadata)
+                    if kind == "subworkflows"
+                    else metadata
+                )
+
                 errors = sorted(
-                    validator.iter_errors(metadata),
+                    validator.iter_errors(conversion_metadata),
                     key=lambda error: tuple(str(part) for part in error.absolute_path),
                 )
                 if errors:
@@ -57,12 +86,18 @@ def main() -> int:
                     continue
 
                 output_path = Path(temp_dir) / f"{kind}-{index}.md"
+                conversion_path = metadata_path
+                if kind == "subworkflows" and conversion_metadata != metadata:
+                    conversion_path = Path(temp_dir) / f"{kind}-{index}.yml"
+                    conversion_path.write_text(
+                        yaml.safe_dump(conversion_metadata, sort_keys=False)
+                    )
                 command = [
                     sys.executable,
                     str(converter),
                     "all",
                     "--yaml-file",
-                    str(metadata_path),
+                    str(conversion_path),
                     "--output-file",
                     str(output_path),
                     "--schema-url",
