@@ -20,13 +20,13 @@ a flexible command for concatenating maf files
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, patient:patient1 ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', patient:'patient1' ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| maf | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, patient:patient1 ]`  |  |
+| maf | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', patient:'patient1' ]`  |  |
 | maf | *.maf | file | concatenated maf file | *.{maf} |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
