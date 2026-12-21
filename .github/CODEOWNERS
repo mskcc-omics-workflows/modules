@@ -2,14 +2,21 @@
 * @mskcc-omics-workflows/reviewers
 modules/msk/calculatenoise/** @mikefeixu @mskcc-omics-workflows/reviewers
 modules/msk/custom/splitfastqbylane/** @anoronh4 @mskcc-omics-workflows/reviewers
-modules/msk/facets/** @nikhil @mskcc-omics-workflows/reviewers
+modules/msk/facets/2.0.10/** @nikhil @mskcc-omics-workflows/reviewers
+modules/msk/facets/2.0.9/** @nikhil @mskcc-omics-workflows/reviewers
 modules/msk/fgbio/collectduplexseqmetrics/** @mikefeixu @mskcc-omics-workflows/reviewers
 modules/msk/gatk4/applybqsr/** @yocra3 @FriederikeHanssen @mskcc-omics-workflows/reviewers
 modules/msk/gbcms/** @buehlere @mskcc-omics-workflows/reviewers
+modules/msk/gbcmsrs/buildgtfcache/** @shahr @mskcc-omics-workflows/reviewers
+modules/msk/gbcmsrs/dna/** @shahr @mskcc-omics-workflows/reviewers
+modules/msk/gbcmsrs/merge/** @shahr @mskcc-omics-workflows/reviewers
+modules/msk/gbcmsrs/normalize/** @shahr @mskcc-omics-workflows/reviewers
+modules/msk/gbcmsrs/rna/** @shahr @mskcc-omics-workflows/reviewers
 modules/msk/generatemutfasta/** @johnoooh @nikhil @mskcc-omics-workflows/reviewers
 modules/msk/genomenexus/annotationpipeline/** @rnaidu @mskcc-omics-workflows/reviewers
 modules/msk/genomenexus/vcf2maf/** @rnaidu @mskcc-omics-workflows/reviewers
 modules/msk/genotypevariants/all/** @buehlere @mskcc-omics-workflows/reviewers
+modules/msk/hlahd/** @johnoooh @mskcc-omics-workflows/reviewers
 modules/msk/mutalyzer/normalizer/** @nikhil @mskcc-omics-workflows/reviewers
 modules/msk/mutalyzer/retriever/** @nikhil @mskcc-omics-workflows/reviewers
 modules/msk/mutect1/** @rnaidu @mskcc-omics-workflows/reviewers
@@ -38,6 +45,7 @@ modules/msk/salmon/quant/** @nikhil @mskcc-omics-workflows/reviewers
 modules/msk/snppileup/** @nikhil @mskcc-omics-workflows/reviewers
 subworkflows/msk/generate_mutated_peptides/** @nikhil @mskcc-omics-workflows/reviewers
 subworkflows/msk/genome_nexus/** @rnaidu @mskcc-omics-workflows/reviewers
+subworkflows/msk/hlahd_from_bam/** @johnoooh @mskcc-omics-workflows/reviewers
 subworkflows/msk/neoantigen_editing/** @johnoooh @mskcc-omics-workflows/reviewers
 subworkflows/msk/netmhcstabandpan/** @nikhil @mskcc-omics-workflows/reviewers
 subworkflows/msk/phylowgs/** @nikhil @mskcc-omics-workflows/reviewers
