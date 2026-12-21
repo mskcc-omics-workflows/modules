@@ -22,7 +22,7 @@ Generate mutated peptides from an annotated MAF
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| ch_maf_hla_sv | object | Object containing sample metadata and input files. Properties:   - meta: Groovy Map containing sample information, e.g. [ id:sample1, single_end:false ]   - maf: The input containing the maf file   - hla: The input containing the hla file   - sv: The input containing the sv file  | *.{maf,hla.txt,bedpe} |
+| ch_maf_hla_sv | object | Object containing sample metadata and input files. Properties:   - meta: Groovy Map containing sample information, e.g. [ id:'sample1', single_end:false ]   - maf: The input containing the maf file   - hla: The input containing the hla file   - sv: The input containing the sv file  | *.{maf,hla.txt,bedpe} |
 | ref_fasta | file | A gzipped Human fasta file, ideally compressed with bgzip | *.{fa.gz,fasta.gz,fa.bgz} |
 | gff3 | file | Gff3 file representing human annotation | *.gff3 |
 | gtf | file | Ensemble gtf resource file | *.{gtf.gz} |
