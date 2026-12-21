@@ -20,7 +20,7 @@ This module wraps GetBaseCountsMultiSample, which calculates the base counts in 
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:test, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'test', single_end:false ]`  |  |
 | fasta | file | Input reference sequence file | *.fasta |
 | fastafai | file | Index of the reference Fasta | *.fai |
 
