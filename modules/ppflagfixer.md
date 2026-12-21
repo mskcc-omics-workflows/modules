@@ -20,13 +20,13 @@ pplag-fixer for a single bam file
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample_name ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample_name' ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| ppflag_bam | meta | map | Groovy Map containing sample information e.g. `[ id:sample_name ]`  |  |
+| ppflag_bam | meta | map | Groovy Map containing sample information e.g. `[ id:'sample_name' ]`  |  |
 | ppflag_bam | ppflag.*.bam | file | Sorted BAM/CRAM/SAM file | *.{bam,cram,sam} |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
