@@ -63,6 +63,7 @@
 * [snppileup](modules/snppileup.md)
 * [ppflagfixer](modules/ppflagfixer.md)
 * [gbcmsrs](modules/gbcmsrs/README.md)
+  * [gbcmsrs_rna](modules/gbcmsrs/gbcmsrs_rna.md)
   * [gbcmsrs_dna](modules/gbcmsrs/gbcmsrs_dna.md)
   * [gbcmsrs_normalize](modules/gbcmsrs/gbcmsrs_normalize.md)
   * [gbcmsrs_merge](modules/gbcmsrs/gbcmsrs_merge.md)
