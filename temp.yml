@@ -1,56 +1,54 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "genomenexus_annotationpipeline"
-
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
+name: "gbcmsrs_buildgtfcache"
 description:
-  DSL2 module to perform annotation of a MAF file type using the genomenexus
-  suite of conversion and annotation tools.
+  Pre-build the gbcms GTF index cache once for a cohort so that per-sample
+  `gbcms rna` runs skip re-parsing the GTF
 keywords:
-  - annotate
-  - vcf
-  - maf
-  - genomenexus
-  - genomics
+  - cache
+  - gtf
+  - rna
+  - index
 tools:
-  - "genomenexus":
+  - "gbcms":
       description:
-        "DSL2 module to perform an annotation of MAF file type using the
-        genomenexus suite of conversion and annotation tools."
-      homepage: "https://github.com/genome-nexus/genome-nexus-annotation-pipeline/"
-      documentation: "https://github.com/genome-nexus/.github/blob/main/profile/README.md"
-
+        "A high-performance, orientation-aware genotype counting system for
+        genomic variants (Rust rewrite of GetBaseCountsMultiSample)"
+      homepage: "https://github.com/msk-access/gbcms"
+      documentation: "https://msk-access.github.io/gbcms/"
+      tool_dev_url: "https://github.com/msk-access/gbcms"
+      licence: ["AGPL-3.0"]
       identifier: ""
+
 input:
-  # Only when we have meta
-  - - meta:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'test' ]`
-    - input_maf:
+  - - variants:
         type: file
-        description: input MAF file
-        pattern: "*.{maf}"
+        description:
+          Variant file (VCF/MAF) for the cohort. Only its chromosome set is
+          used, and it must be the same variant file the per-sample `gbcms rna` runs use
+          so the cache key lines up.
+        pattern: "*.{vcf,maf}"
+        ontologies: []
+  - - gtf:
+        type: file
+        description: GTF annotation file (Ensembl/GENCODE)
+        pattern: "*.gtf"
+        ontologies: []
 output:
-  #Only when we have meta
-  - annotated_maf:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'test' ]`
-          pattern: "*_annotated.{maf}"
-      - "*.maf":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'test' ]`
-          pattern: "*_annotated.{maf}"
+  - cache_dir:
+      - gbcms_gtf_cache:
+          type: directory
+          description:
+            Directory containing the serialized GTF index cache. Point every
+            per-sample `gbcms rna --gtf-cache-dir` at this same directory.
+          pattern: "gbcms_gtf_cache"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
+          ontologies:
+            - edam: http://edamontology.org/format_3750 # YAML
 authors:
-  - "@rnaidu"
+  - "@shahr"
 maintainers:
-  - "@rnaidu"
+  - "@shahr"
