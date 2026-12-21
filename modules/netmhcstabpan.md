@@ -21,13 +21,13 @@ Runs netMHCpan and netMHCstabpan and outputs STDout for mutated and wild type ne
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| netmhcstabpanoutput | output_meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| netmhcstabpanoutput | output_meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | netmhcstabpanoutput | *.netmhcstabpan.output | file | STDOUT file of netMHCstabpan runs for MUT and WT.  A poorly formated file of neoantigens. Neoantigenutils contains a parser for this file | *.WT.netmhcstabpan.output,*.MUT.netmhcstabpan.output |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 

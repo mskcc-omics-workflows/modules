@@ -1,75 +1,73 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "snppileup"
-description: Calculate snp pileups from a bam pair
+name: "netmhcstabpan"
+description:
+  Runs netMHCpan and netMHCstabpan and outputs STDout for mutated and wild
+  type neoantigens"
 keywords:
-  - snp
-  - pileup
-  - bams
-  - dbsnp
+  - immune
+  - netmhcstabpan
+  - netMHCstabpan
+  - genomics
 tools:
-  - "htstools":
-      description: "Contains tools to process bam files for downstream copy number analysis."
-      homepage: "https://github.com/mskcc/htstools"
-      documentation: "https://github.com/mskcc/htstools"
-
+  - "netmhcstabpan":
+      description:
+        " Runs netMHCstabpan and netMHCpan then outputs tsvs and STDout for
+        mutated and wild type neoantigens"
+      homepage: "https://services.healthtech.dtu.dk/services/NetMHCstabpan-1.0/"
+      documentation: "https://services.healthtech.dtu.dk/services/NetMHCstabpan-1.0/"
+      licence: ["MIT"]
       identifier: ""
+
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'pair_id' ]`
-    - normal:
+          e.g. `[ id:'sample1', single_end:false ]`
+    - inputFasta:
         type: file
-        description: "Normal bam file"
-        pattern: "*.bam"
-    - normal_index:
+        description:
+          Multifasta containing Mutated peptides or Wildtype peptides generated
+          from generatemutfasta
+        pattern: "*.{fa}"
+    - inputSVFasta:
         type: file
-        description: "Index of the normal bam file"
-        pattern: "*.bai"
-    - tumor:
-        type: file
-        description: "Tumor bam file"
-        pattern: "*.bam"
-    - tumor_index:
-        type: file
-        description: "Index of tumor bam file"
-        pattern: "*.bai"
-    - additional_bams:
-        type: list
-        description: List of additional bams to include
-    - additional_bam_index:
-        type: list
-        description: List of additional bam indexes to include
-  - - meta1:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'pair_id' ]`
-    - dbsnp:
-        type: file
-        description: The NCBI provided database vcf file on genetic variation
-        pattern: "*.vcf.gz"
-    - dbsnp_index:
-        type: file
-        description: The index of the dbsnp vcf file
-        pattern: "*.vcf.gz.tbi"
+        description:
+          Multifasta containing Mutated peptides or Wildtype peptides from
+          NeoSV
+        pattern: "*.{fa}"
+    - hlaString:
+        type: string
+        description: HLA in string format. e.g. HLA-A24:02
+    - inputType:
+        type: string
+        description:
+          Allows netmhcstabpan to run in parallel. Should be 'MUT' or 'WT',
+          it will kick off two jobs. make a channel.Of('MUT','WT') outside the module
+          as an input. Running them in series is kicked off by putting in anything other
+          than MUT or WT.
+        pattern: "WT,MUT"
 output:
-  - pileup:
-      - meta:
+  - netmhcstabpanoutput:
+      - output_meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.netmhcstabpan.output":
           type: file
-          description: The pileup file
-          pattern: "*.snp_pileup.gz"
-      - "*.snp_pileup.gz":
-          type: file
-          description: The pileup file
-          pattern: "*.snp_pileup.gz"
+          description:
+            STDOUT file of netMHCstabpan runs for MUT and WT.  A poorly formated
+            file of neoantigens. Neoantigenutils contains a parser for this file
+          pattern: "*.WT.netmhcstabpan.output,*.MUT.netmhcstabpan.output"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
+  - "@johnoooh"
   - "@nikhil"
 maintainers:
+  - "@johnoooh"
   - "@nikhil"
