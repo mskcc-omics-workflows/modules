@@ -20,13 +20,13 @@ parse cnvs from FACETS for input to phylowgs
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| cnv | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| cnv | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | cnv | cnvs.txt | file | converted cnv file for phylowgs upstream processing | *.txt |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
