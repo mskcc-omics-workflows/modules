@@ -21,7 +21,7 @@ gene/transcript quantification with Salmon
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. [ id:test, single_end:false ]  |  |
+| meta | map | Groovy Map containing sample information e.g. [ id:'test', single_end:false ]  |  |
 | index | file | The index file |  |
 
 ## Outputs
