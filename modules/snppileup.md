@@ -21,8 +21,8 @@ Calculate snp pileups from a bam pair
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:pair_id ]`  |  |
-| meta1 | map | Groovy Map containing sample information e.g. `[ id:pair_id ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'pair_id' ]`  |  |
+| meta1 | map | Groovy Map containing sample information e.g. `[ id:'pair_id' ]`  |  |
 
 ## Outputs
 
