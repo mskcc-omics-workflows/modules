@@ -76,7 +76,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_purity*png":
           type: file
-          description: The purity png file. In legacy output the file would match *.CNCF.png
+          description: The purity png file
           pattern: "*_purity*png"
   - purity_out:
       - meta:
@@ -86,7 +86,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_purity.out":
           type: file
-          description: The purity out file. Only in legacy output mode.
+          description: The purity out file
           pattern: "*_purity.out"
   - purity_cncf_txt:
       - meta:
@@ -96,9 +96,9 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_purity.cncf.txt":
           type: file
-          description: The purity cncf file. Only in legacy output mode.
+          description: The purity cncf file
           pattern: "*_purity.cncf.txt"
-    - hisens_adjusted_seg:
+  - hisens_adjusted_seg:
       - meta:
           type: map
           description: |
@@ -106,18 +106,18 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*hisens_diplogR.adjusted.seg":
           type: file
-        description: The hisens adjusted seg file
-        pattern: "*hisens_diplogR.adjusted.seg"
-    - hisens_unadjusted_seg:
+          description: The hisens adjusted seg file
+          pattern: "*hisens_diplogR.adjusted.seg"
+  - hisens_unadjusted_seg:
       - meta:
-        type: map
-        description: |
-        Groovy Map containing sample information
-        e.g. `[ id:'pair_id' ]`
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
       - "*hisens_diplogR.unadjusted.seg":
-        type: file
-        description: The hisens unadjusted seg file
-        pattern: "*hisens_diplogR.unadjusted.seg"
+          type: file
+          description: The hisens unadjusted seg file
+          pattern: "*hisens_diplogR.unadjusted.seg"
   - hisens_r_data:
       - meta:
           type: map
@@ -136,7 +136,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_hisens*png":
           type: file
-          description: The hisens png file. In legacy output the file would match *.CNCF.png
+          description: The hisens png file
           pattern: "*_hisens*png"
   - hisens_out:
       - meta:
@@ -146,7 +146,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_hisens.out":
           type: file
-          description: The hisense out file. Only in legacy output mode.
+          description: The hisens out file
           pattern: "*_hisens.out"
   - hisens_cncf_txt:
       - meta:
@@ -156,7 +156,7 @@ output:
             e.g. `[ id:'pair_id' ]`
       - "*_hisens.cncf.txt":
           type: file
-          description: The hisens cncf file. Only in legacy output mode.
+          description: The hisens cncf file
           pattern: "*_hisens.cncf.txt"
   - qc_txt:
       - meta:
@@ -194,9 +194,9 @@ output:
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'pair_id' ]`
-      - ${meta.id}.txt:
+      - "${meta.id}.txt":
           type: file
-          description: The facets output log file. Format [id].txt
+          description: The facets output log file
           pattern: "*.txt"
   - versions:
       - versions.yml:

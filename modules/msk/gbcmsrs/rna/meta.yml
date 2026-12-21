@@ -58,41 +58,41 @@ input:
         description: Index file(s) for the input BAM/CRAM file(s)
         pattern: "*.{bai,crai}"
         ontologies: []
-  - fasta:
-      type: file
-      description: Reference genome FASTA file
-      pattern: "*.{fasta,fa}"
-      ontologies: []
-  - fasta_fai:
-      type: file
-      description: Index of the reference genome FASTA file
-      pattern: "*.fai"
-      ontologies: []
-  - gtf:
-      type: file
-      description:
-        Optional GTF annotation file (Ensembl/GENCODE) enabling exon boundary
-        and splice junction awareness. Pass an empty list (`[]`) to omit.
-      pattern: "*.gtf"
-      ontologies: []
-  - rna_editing_db:
-      type: file
-      description:
-        Optional REDIportal TABLE1 file of known A-to-I RNA editing sites.
-        Pass an empty list (`[]`) to omit.
-      pattern: "*.{txt,txt.gz}"
-      ontologies: []
-  - gtf_cache:
-      type: directory
-      description:
-        Optional prebuilt GTF index cache directory, as produced by
-        GBCMSRS_BUILDGTFCACHE.out.cache_dir, avoiding a re-parse of the GTF
-        for this sample. Pass an empty list (`[]`) to omit. Wiring the two
-        modules together is a subworkflow-level concern.
-      pattern: "gbcms_gtf_cache"
+  - - fasta:
+        type: file
+        description: Reference genome FASTA file
+        pattern: "*.{fasta,fa}"
+        ontologies: []
+  - - fasta_fai:
+        type: file
+        description: Index of the reference genome FASTA file
+        pattern: "*.fai"
+        ontologies: []
+  - - gtf:
+        type: file
+        description:
+          Optional GTF annotation file (Ensembl/GENCODE) enabling exon boundary
+          and splice junction awareness. Pass an empty list (`[]`) to omit.
+        pattern: "*.gtf"
+        ontologies: []
+  - - rna_editing_db:
+        type: file
+        description:
+          Optional REDIportal TABLE1 file of known A-to-I RNA editing sites.
+          Pass an empty list (`[]`) to omit.
+        pattern: "*.{txt,txt.gz}"
+        ontologies: []
+  - - gtf_cache:
+        type: directory
+        description:
+          Optional prebuilt GTF index cache directory, as produced by
+          GBCMSRS_BUILDGTFCACHE.out.cache_dir, avoiding a re-parse of the GTF
+          for this sample. Pass an empty list (`[]`) to omit. Wiring the two
+          modules together is a subworkflow-level concern.
+        pattern: "gbcms_gtf_cache"
 output:
-  variant_file:
-    - - meta:
+  - variant_file:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
@@ -103,13 +103,13 @@ output:
             Variant file annotated with transcript-aware allele counts and
             RNA editing flags
           pattern: "gbcms_out/*.{vcf,maf}"
-  versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+          ontologies:
+            - edam: http://edamontology.org/format_3750 # YAML
 authors:
   - "@shahr"
 maintainers:
