@@ -173,9 +173,11 @@ jobs:
       - name: Write Module yaml to temp
         if: ${{ steps.cat_file_module.outputs.size }}
         id: write_yml_module
+        env:
+          MODULE_YAML: ${{ steps.cat_file_module.outputs.content }}
         run: |
           echo "${{ steps.cat_file_module.outputs.size }}"
-          echo '${{ steps.cat_file_module.outputs.content }}' > ${{ github.workspace }}/temp.yml
+          printf '%s' "$MODULE_YAML" > "${{ github.workspace }}/temp.yml"
           FEATURE_TYPE="modules"
           SUMMARY_TYPE="module"
           SUBWORKFLOW=""
@@ -191,9 +193,11 @@ jobs:
       - name: Write Subworkflow yaml to temp
         if: ${{ steps.cat_file_subworkflow.outputs.size }}
         id: write_yml_subworkflow
+        env:
+          SUBWORKFLOW_YAML: ${{ steps.cat_file_subworkflow.outputs.content }}
         run: |
           echo "${{ steps.cat_file_subworkflow.outputs.size }}"
-          echo '${{ steps.cat_file_subworkflow.outputs.content }}' > ${{ github.workspace }}/temp.yml
+          printf '%s' "$SUBWORKFLOW_YAML" > "${{ github.workspace }}/temp.yml"
           FEATURE_TYPE="subworkflows"
           SUMMARY_TYPE="subworkflow"
           SUBWORKFLOW="--subworkflows"
