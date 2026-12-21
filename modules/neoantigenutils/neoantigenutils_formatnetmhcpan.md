@@ -21,13 +21,13 @@ Takes the standard out of netmhcpan tools and converts them to a tsv for downstr
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information. typeMut indicated if a mutated fasta was used fromStab indicates if the output was from netmhcstabpan e.g. `[ id:sample1, typeMut: false, fromStab: false ]`  |  |
+| meta | map | Groovy Map containing sample information. typeMut indicated if a mutated fasta was used fromStab indicates if the output was from netmhcstabpan e.g. `[ id:'sample1', typeMut: false, fromStab: false ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| netMHCpanreformatted | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| netMHCpanreformatted | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | netMHCpanreformatted | *.tsv | file | A reformatted file of neoantigens and their binding affinities output by netmhcpan or netmhcstabpan.  This contains the wild type antigens | *.{tsv} |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
