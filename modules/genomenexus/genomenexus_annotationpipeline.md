@@ -22,14 +22,14 @@ DSL2 module to perform annotation of a MAF file type using the genomenexus suite
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:test ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'test' ]`  |  |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| annotated_maf | meta | map | Groovy Map containing sample information e.g. `[ id:test ]`  | *_annotated.{maf} |
-| annotated_maf | *.maf | map | Groovy Map containing sample information e.g. `[ id:test ]`  | *_annotated.{maf} |
+| annotated_maf | meta | map | Groovy Map containing sample information e.g. `[ id:'test' ]`  | *_annotated.{maf} |
+| annotated_maf | *.maf | map | Groovy Map containing sample information e.g. `[ id:'test' ]`  | *_annotated.{maf} |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
 ## Authors
