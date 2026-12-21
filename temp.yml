@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
-name: "gbcmsrs_buildgtfcache"
+name: "gbcmsrs_merge"
 description:
-  Pre-build the gbcms GTF index cache once for a cohort so that per-sample
-  `gbcms rna` runs skip re-parsing the GTF
+  Merge per-BAM-type genotyped MAFs (e.g. duplex/simplex) produced by gbcms
+  into a single type-prefixed output
 keywords:
-  - cache
-  - gtf
-  - rna
-  - index
+  - merge
+  - genotyping
+  - maf
+  - duplex
 tools:
   - "gbcms":
       description:
@@ -20,27 +20,38 @@ tools:
       identifier: ""
 
 input:
-  - - variants:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:test ]`
+    - types:
+        type: string
+        description:
+          List of BAM-type labels (e.g. `[duplex, simplex]`), parallel
+          to `mafs`, used to prefix the count columns of each input MAF. At least 2
+          required.
+    - mafs:
         type: file
         description:
-          Variant file (VCF/MAF) for the cohort. Only its chromosome set is
-          used, and it must be the same variant file the per-sample `gbcms rna` runs use
-          so the cache key lines up.
-        pattern: "*.{vcf,maf}"
-        ontologies: []
-  - - gtf:
-        type: file
-        description: GTF annotation file (Ensembl/GENCODE)
-        pattern: "*.gtf"
+          List of genotyped MAF files to merge, parallel to `types`. At least
+          2 required.
+        pattern: "*.maf"
         ontologies: []
 output:
-  - cache_dir:
-      - gbcms_gtf_cache:
-          type: directory
+  - merged:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:test ]`
+      - "*.merged.maf":
+          type: file
           description:
-            Directory containing the serialized GTF index cache. Point every
-            per-sample `gbcms rna --gtf-cache-dir` at this same directory.
-          pattern: "gbcms_gtf_cache"
+            Outer-joined MAF with type-prefixed count columns from all input
+            MAFs
+          pattern: "*.merged.maf"
+          ontologies: []
   - versions:
       - versions.yml:
           type: file
@@ -51,5 +62,6 @@ output:
 authors:
   - "@shahr"
 maintainers:
+  - "@buehlere"
   - "@shahr"
 
