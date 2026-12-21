@@ -21,7 +21,7 @@ Normalize variants (left-align and validate REF against the reference genome) wi
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:test ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'test' ]`  |  |
 | fasta | file | Reference genome FASTA file | *.{fasta,fa} |
 | fasta_fai | file | Index of the reference genome FASTA file | *.fai |
 
@@ -29,7 +29,7 @@ Normalize variants (left-align and validate REF against the reference genome) wi
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| normalized | meta | map | Groovy Map containing sample information e.g. `[ id:test ]`  |  |
+| normalized | meta | map | Groovy Map containing sample information e.g. `[ id:'test' ]`  |  |
 | normalized | *.normalized.tsv | file | TSV file with original and left-aligned/normalized variant coordinates | *.normalized.tsv |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
