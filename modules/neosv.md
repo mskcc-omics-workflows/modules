@@ -20,16 +20,16 @@ NEOSV is a program that takes a bedpe and outputs puntitave neoantiegns created 
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | gtf | file | Ensemble gtf resource file | *.{gtf.gz} |
 
 ## Outputs
 
 | Output | Suboutput | Type | Description | Pattern |
 |--------|-----------|------|-------------|---------|
-| mutOut | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| mutOut | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | mutOut | *.SV.MUT.fa | file | Mutated SV sequences in a multifasta | *.SV.MUT.fa |
-| wtOut | meta | map | Groovy Map containing sample information e.g. `[ id:sample1, single_end:false ]`  |  |
+| wtOut | meta | map | Groovy Map containing sample information e.g. `[ id:'sample1', single_end:false ]`  |  |
 | wtOut | *.SV.WT.fa | file | WT sequences in a multifasta | *.SV.WT.fa |
 | versions | versions.yml | file | File containing software versions | versions.yml |
 
