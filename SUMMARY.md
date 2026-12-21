@@ -62,6 +62,8 @@
 * [generatemutfasta](modules/generatemutfasta.md)
 * [snppileup](modules/snppileup.md)
 * [ppflagfixer](modules/ppflagfixer.md)
+* [gbcmsrs](modules/gbcmsrs/README.md)
+  * [gbcmsrs_buildgtfcache](modules/gbcmsrs/gbcmsrs_buildgtfcache.md)
 
 ## Subworkflows
 
