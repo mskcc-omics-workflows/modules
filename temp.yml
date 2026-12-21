@@ -1,40 +1,44 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "mutalyzer_retriever"
-description: Generate the mutalyzer cache from a genomic annotation data source
+name: "neoantigenediting_aligntoiedb"
+description: Align neoantigens to the IEDB file
 keywords:
-  - annotation
-  - fasta
-  - gff3
-  - Ensembl
-  - RefSeq
-  - Mutalyzer
+  - neoantigenediting
+  - neoantigens
+  - IEDB
 tools:
-  - mutalyzer:
-      description: "A tool primarily designed to check descriptions of sequence variants according to the Human Genome Sequence Variation Society (HGVS) guidelines."
-      documentation: "https://mutalyzer.readthedocs.io/en/latest/"
-      licence: ["MIT"]
-      identifier: ""
+  - "neoantigenediting":
+      description:
+        "Code for computing neoantigen qualities and for performing clone
+        composition predictions."
+      homepage: "https://www.nature.com/articles/s41586-022-04735-9"
+      tool_dev_url: "https://github.com/LukszaLab/NeoantigenEditing"
 
+      identifier: ""
 input:
   - - meta:
         type: map
         description: |
-          Groovy Map containing resource information
-          e.g. `[ id:resource_id ]`
-    - fasta:
+          Groovy Map containing sample information
+          e.g. `[ id:sample1, single_end:false ]`
+    - patient_data:
         type: file
-        description: A gzipped Human fasta file, ideally compressed with bgzip
-        pattern: "*.{fa.gz,fasta.gz,fa.bgz,fasta.bgz}"
-    - gff3:
+        description: Patient data consisting of mutation, neoantigen, and tree information
+        pattern: "*.json"
+  - - iedb_fasta:
         type: file
-        description: Gff3 file representing human annotation
-        pattern: "*.gff3"
+        description: IEDB epitopes used for analysis
+        pattern: "*.fasta"
 output:
-  - mutalyzer_cache:
-      - "*.tar.gz":
+  - iedb_alignment:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:sample1, single_end:false ]`
+      - iedb_alignments_*.txt:
           type: file
-          description: Mutatalyzer cache to use with the normalizer
-          pattern: "*.tar.gz"
+          description: IEDB alignment file
+          pattern: "iedb_alignments_*.txt"
   - versions:
       - versions.yml:
           type: file
@@ -44,5 +48,4 @@ authors:
   - "@nikhil"
 maintainers:
   - "@nikhil"
-  - "@johnoooh"
 
