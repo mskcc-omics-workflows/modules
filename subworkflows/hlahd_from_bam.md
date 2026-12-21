@@ -40,7 +40,7 @@ Configuration notes:
 
 | Input | Type | Description | Pattern |
 |-------|------|-------------|---------|
-| meta | map | Groovy Map containing sample information. e.g. [ id:sample_01, single_end:false ]  |  |
+| meta | map | Groovy Map containing sample information. e.g. [ id:'sample_01', single_end:false ]  |  |
 | bam | file | Input BAM file. Must be coordinate-sorted and indexed.  | *.bam |
 | bai | file | BAM index file. | *.bai |
 | skip_revert_sam | boolean | When true, skip the GATK4 RevertSam step. Set to true if the BAM was not processed with base quality score recalibration (BQSR), or if original base qualities have already been restored.  |  |
