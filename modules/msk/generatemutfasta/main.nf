@@ -34,7 +34,8 @@ process GENERATEMUTFASTA {
 
     MUTALYZER_SETTINGS="\$(pwd)/config.txt" generateMutFasta.py --sample_id ${prefix} \
     --output_dir ${prefix}_out \
-    --maf_file ${inputMaf}
+    --maf_file ${inputMaf} \
+    ${args}
 
     cat <<-END_VERSIONS > versions.yml
 	"${task.process}":
