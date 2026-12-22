@@ -1,38 +1,73 @@
-name: phylowgs
-description: Application for inferring subclonal composition and evolution from whole-genome
-  and exome sequencing data
+name: traceback
+description: Genotype access and/or impact bams by a concatenated list of mafs. If
+  patient ids are provided, access and/or impact bams are genotyped by concatenated
+  mafs with matching patient ids.
 keywords:
-- CNVs
-- FACETs
-- mutations
-- clones
+- maf
+- bam
+- traceback
+- impact
+- access
+- genotyping
 components:
-- phylowgs/createinput
-- phylowgs/parsecnvs
-- phylowgs/multievolve
-- phylowgs/writeresults
+- genotypevariants/all
+- pvmaf/concat
+- pvmaf/tagtraceback
 input:
-- ch_input_maf_and_genelevel:
-    type: file
-    description: 'The input channel containing the maf and FACETS genelevel files
+- bams:
+    type: channel
+    description: 'An input channel containing impact or access bams files:
 
-      Structure: [ val(meta), path(maf), path(genelevel) ]
+      impact: channel.of([patient:null, id:''sample''], standard.bam, standard.bam.bai,
+      [], [], [], [])
+
+      access: channel.of([patient:null, id:''sample''], [], [], duplex.bam, duplex.bam.bai,
+      simplex.bam, simplex.bam.bai])
 
       '
-    pattern: '*.{maf/txt}'
+    pattern: '*.{bam/cram/sam}'
+- mafs:
+    type: channel
+    description: 'An input channel containing maf files
+
+      Structure: // channel: channel.of([[patient:null, id:''sample''], [maf1,...,maf2]],
+      [[patient:null, id:''sample''], [maf1,...,maf2] ]])
+
+      '
+    pattern: '*.{maf,txt,tsv}'
+- fasta:
+    type: file
+    description: 'A file containing the reference FASTA file
+
+      Structure: path(fasta)
+
+      '
+    pattern: '*.{fasta,fa}'
+- fai:
+    type: file
+    description: 'A file containing the index of the reference FASTA file
+
+      Structure: path(fai)
+
+      '
+    pattern: '*.{fai}'
 output:
-- summ:
-    type: file
-    description: Output file for JSON-formatted tree summaries
-    pattern: '*.summ.json.gz'
-- muts:
-    type: file
-    description: Output file for JSON-formatted list of mutations
-    pattern: '*.muts.json.gz'
-- mutass:
-    type: file
-    description: Output file for JSON-formatted list of SSMs and CNVs
-    pattern: '*.mutass.zip'
+- genotyped_maf:
+    type: map
+    description: 'Groovy Map containing combined genotyped maf for all provided bams.
+
+      Structure: [ val(meta), path(maf) ]
+
+      '
+    pattern: '*.maf'
+- individual_genotyped_mafs:
+    type: map
+    description: 'Groovy Map containing genotyped mafs for each provided bam.
+
+      Structure: [ val(meta), [maf,..,maf] ]
+
+      '
+    pattern: '*.maf'
 - versions:
     type: file
     description: 'File containing software versions
@@ -42,6 +77,6 @@ output:
       '
     pattern: versions.yml
 authors:
-- '@nikhil'
+- '@buehlere'
 maintainers:
-- '@nikhil'
+- '@buehlere'
