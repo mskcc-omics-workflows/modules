@@ -1,2 +1,2 @@
-facets:
-  - "modules/msk/facets/**"
+facets/2.0.10:
+  - "modules/msk/facets/2.0.10/**"

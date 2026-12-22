@@ -1,2 +1,2 @@
-genomenexus/annotationpipeline:
+oncokb/mafannotate:
   - "modules/msk/oncokb/mafannotate/**"
