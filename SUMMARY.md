@@ -58,6 +58,7 @@
   * [generatemutfasta_1.2](modules/generatemutfasta/generatemutfasta_1.2.md)
   * [generatemutfasta_1.1](modules/generatemutfasta/generatemutfasta_1.1.md)
 * [mutalyzer](modules/mutalyzer/README.md)
+  * [mutalyzer_normalizer](modules/mutalyzer/mutalyzer_normalizer.md)
   * [mutalyzer_retriever](modules/mutalyzer/mutalyzer_retriever.md)
 * [genotypevariants](modules/genotypevariants/README.md)
   * [genotypevariants_all](modules/genotypevariants/genotypevariants_all.md)
