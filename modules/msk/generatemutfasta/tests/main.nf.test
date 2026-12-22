@@ -49,7 +49,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert !process.script.contains('--peptide_lengths') },
+                { assert !new File(new File(process.out.versions[0].toString()).parentFile, '.command.sh').text.contains('--peptide_lengths') },
                 { assert snapshot(  process.out.versions,
                                     process.out.mut_fasta,
                                     process.out.wt_fasta,
@@ -101,7 +101,7 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
-                { assert process.script.contains('--peptide_lengths 9') },
+                { assert new File(new File(process.out.versions[0].toString()).parentFile, '.command.sh').text.contains('--peptide_lengths 9') },
                 { assert snapshot(  process.out.versions,
                                     process.out.mut_fasta,
                                     process.out.wt_fasta,

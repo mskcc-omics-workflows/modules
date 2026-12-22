@@ -1,4 +1,35 @@
 {
+    "generatemutfasta - maf - fasta - peptide length 9": {
+        "content": [
+            [
+                "versions.yml:md5,65c59a80be6223d8e3876206f066b67d"
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test.MUT.sequences.fa:md5,c6ca4ae56a0b335d43c60b719e2549ec"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test",
+                        "single_end": false
+                    },
+                    "test.WT.sequences.fa:md5,a4ce79b3b4de736678c89bbfc90c9790"
+                ]
+            ],
+            "test_generate_mut_fasta.log"
+        ],
+        "timestamp": "2026-12-22T14:09:33.584445",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.9"
+        }
+    },
     "generatemutfasta - maf - fasta": {
         "content": [
             [
