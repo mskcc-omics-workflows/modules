@@ -2,8 +2,8 @@ process NEOANTIGENUTILS_CONVERTANNOTJSON {
     tag "$meta.id"
     label 'process_single'
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.4':
-        'ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.4' }"
+        'docker://ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.5':
+        'ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.5' }"
 
     input:
     tuple val(meta),  path(annotatedJSON)
