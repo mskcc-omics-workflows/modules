@@ -49,6 +49,59 @@ nextflow_process {
         then {
             assertAll(
                 { assert process.success },
+                { assert !process.script.contains('--peptide_lengths') },
+                { assert snapshot(  process.out.versions,
+                                    process.out.mut_fasta,
+                                    process.out.wt_fasta,
+                                    file(process.out.mut_fasta_log[0][1]).name
+                                ).match()
+                }
+            )
+        }
+
+    }
+
+    test("generatemutfasta - maf - fasta - peptide length 9") {
+
+        config "./peptide_lengths.config"
+
+        setup {
+            run("MUTALYZER_RETRIEVER"){
+                script "../../mutalyzer/retriever/main.nf"
+                process {
+                """
+
+                input[0] = [
+                    [ id:'test' ], // meta map
+                    file(params.test_data_mskcc['neoantigen']['small_test_chr2and16']['fa_gzip'], checkIfExists: true),
+                    file(params.test_data_mskcc['neoantigen']['small_test_chr2and16']['gff3'], checkIfExists: true)
+                    ]
+
+                """
+                }
+
+            }
+        }
+
+        when {
+
+            process {
+                """
+
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.test_data_mskcc['neoantigen']['small_test_chr2and16']['somatic_filtered_maf'], checkIfExists: true)
+                    ]
+                input[1] = MUTALYZER_RETRIEVER.out.mutalyzer_cache
+
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.script.contains('--peptide_lengths 9') },
                 { assert snapshot(  process.out.versions,
                                     process.out.mut_fasta,
                                     process.out.wt_fasta,
