@@ -1,57 +1,33 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
-name: "traceback"
-description: Genotype access and/or impact bams by a concatenated list of mafs. If patient ids are provided, access and/or impact bams are genotyped by concatenated mafs with matching patient ids.
+name: "neoantigen_editing"
+description: Compute fitness and quality of the neoantigens
 keywords:
-  - maf
-  - bam
-  - traceback
-  - impact
-  - access
-  - genotyping
+  - neoantigenediting
+  - neoantigens
+  - fitness
 components:
-  - genotypevariants/all
-  - pvmaf/concat
-  - pvmaf/tagtraceback
-
+  - neoantigenediting/computefitness
+  - neoantigenediting/aligntoiedb
 input:
-  - bams:
-      type: channel
-      description: |
-        An input channel containing impact or access bams files:
-        impact: channel.of([patient:null, id:'sample'], standard.bam, standard.bam.bai, [], [], [], [])
-        access: channel.of([patient:null, id:'sample'], [], [], duplex.bam, duplex.bam.bai, simplex.bam, simplex.bam.bai])
-      pattern: "*.{bam/cram/sam}"
-  - mafs:
-      type: channel
-      description: |
-        An input channel containing maf files
-        Structure: // channel: channel.of([[patient:null, id:'sample'], [maf1,...,maf2]], [[patient:null, id:'sample'], [maf1,...,maf2] ]])
-      pattern: "*.{maf,txt,tsv}"
-  - fasta:
+  - neoantigenInput_ch:
       type: file
       description: |
-        A file containing the reference FASTA file
-        Structure: path(fasta)
-      pattern: "*.{fasta,fa}"
-  - fai:
+        The input channel containing the json formatted for NeoantigenEditing by the neoantigeninput module
+        Structure: [ val(meta), path(json) ]
+      pattern: "*.{json}"
+  - iedbfasta:
       type: file
       description: |
-        A file containing the index of the reference FASTA file
-        Structure: path(fai)
-      pattern: "*.{fai}"
+        The input channel containing the IEDB fasta file
+        Structure: [ val(meta), path(fasta) ]
+      pattern: "*.{fasta}"
 output:
-  - genotyped_maf:
-      type: map
+  - annotated_output:
+      type: file
       description: |
-        Groovy Map containing combined genotyped maf for all provided bams.
-        Structure: [ val(meta), path(maf) ]
-      pattern: "*.maf"
-  - individual_genotyped_mafs:
-      type: map
-      description: |
-        Groovy Map containing genotyped mafs for each provided bam.
-        Structure: [ val(meta), [maf,..,maf] ]
-      pattern: "*.maf"
+        channel containing annpotated json output with neoantigen quality
+        Structure: [ val(meta), [ annotated_json ] ]
+      pattern: "*.json"
   - versions:
       type: file
       description: |
@@ -59,6 +35,6 @@ output:
         Structure: [ path(versions.yml) ]
       pattern: "versions.yml"
 authors:
-  - "@buehlere"
+  - "@johnoooh"
 maintainers:
-  - "@buehlere"
+  - "@johnoooh"
