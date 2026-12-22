@@ -4,8 +4,8 @@ process NEOSV {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'docker://ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.4.0':
-        'ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.4.0' }"
+        'docker://ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.5':
+        'ghcr.io/mskcc-omics-workflows/neoantigen-utils-base:1.6.5' }"
 
     input:
     tuple val(meta),  path(inputBedpe), val(hlaString)
@@ -41,9 +41,9 @@ process NEOSV {
 
 
     cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        NEOSV: \$NEOSV_TAG
-    END_VERSIONS
+	"${task.process}":
+	    NEOSV: \$NEOSV_TAG
+	END_VERSIONS
 
     """
 
@@ -55,8 +55,8 @@ process NEOSV {
     touch ${prefix}.SV.MUT.fa
 
     cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        NEOSV: \$NEOSV_TAG
-    END_VERSIONS
+	"${task.process}":
+	    NEOSV: \$NEOSV_TAG
+	END_VERSIONS
     """
 }
