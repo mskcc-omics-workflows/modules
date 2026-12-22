@@ -69,6 +69,8 @@
   * [gbcmsrs_merge](modules/gbcmsrs/gbcmsrs_merge.md)
   * [gbcmsrs_buildgtfcache](modules/gbcmsrs/gbcmsrs_buildgtfcache.md)
 * [hlahd](modules/hlahd.md)
+* [oncokb](modules/oncokb/README.md)
+  * [oncokb_mafannotate](modules/oncokb/oncokb_mafannotate.md)
 
 ## Subworkflows
 
