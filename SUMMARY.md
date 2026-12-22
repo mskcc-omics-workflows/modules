@@ -33,6 +33,7 @@
   * [custom_splitfastqbylane](modules/custom/custom_splitfastqbylane.md)
 * [mutect1](modules/mutect1.md)
 * [facets](modules/facets/README.md)
+  * [facets_2.0.10](modules/facets/facets_2.0.10.md)
   * [facets_2.0.9](modules/facets/facets_2.0.9.md)
   * [facets](modules/facets/facets.md)
   * [ppflagfixer](modules/facets/ppflagfixer.md)
