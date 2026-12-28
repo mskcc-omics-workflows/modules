@@ -1,16 +1,23 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "oncokb_mafannotate"
-description:
-  Takes a Maf and annotates it using OncoKB.
+name: "neoantigenutils_generatemutfasta"
+description: Generate the mutation fasta for netmhc tools
 keywords:
-  - oncokb
-  - maf
-  - annotation
+  - neoantigen
+  - fasta
+  - netmhc
+  - mutation
+  - hgvsc
+  - Mutalyzer
 tools:
-  - oncokb:
-      description: "OncoKB is a precision oncology knowledge base that annotates the biological consequences and clinical implications (therapeutic, diagnostic, and prognostic) of genetic variants in cancer. In order to use this you must provide a config file containing your own oncoKB api key in the args."
-      documentation: "https://github.com/oncokb/oncokb-annotator"
-      licence: ["GNU"]
+  - neoantigen_utils:
+      description: "Collection of helper scripts for neoantigen processing"
+      documentation: "https://github.com/mskcc-omics-workflows/modules"
+      licence: [""]
+      identifier: ""
+  - mutalyzer:
+      description: "A tool primarily designed to check descriptions of sequence variants according to the Human Genome Sequence Variation Society (HGVS) guidelines."
+      documentation: "https://mutalyzer.readthedocs.io/en/latest/"
+      licence: ["MIT"]
       identifier: ""
 
 input:
@@ -18,22 +25,46 @@ input:
         type: map
         description: |
           Groovy Map containing sample information.
-          e.g. `[ id:'sample1']`
+          e.g. `[ id:'sample1', single_end:false ]`
     - inputMaf:
         type: file
-        description: MAF, perferrably annotated by vcf2maf. Required cols are listed in the docs.
+        description: Maf outputtted by Tempo that was run through phyloWGS
         pattern: "*.maf"
+  - - mutalyzer_cache:
+        type: file
+        description: Mutatalyzer cache to use with the normalizer
+        pattern: "*.tar.gz"
 output:
-  - oncokb_maf:
+  - mut_fasta:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1']`
-      - "*.oncokb.maf":
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*_out/*.MUT.sequences.fa":
           type: file
-          description: A maf file annotated by oncokb
-          pattern: "*.{maf}"
+          description: Mutated fasta sequence
+          pattern: "*.MUT.sequences.fa"
+  - wt_fasta:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*_out/*.WT.sequences.fa":
+          type: file
+          description: Wildtype fasta sequence
+          pattern: "*.WT.sequences.fa"
+  - mut_fasta_log:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*_out/*_generate_mut_fasta.log":
+          type: file
+          description: Log file for the mutated fasta generation
+          pattern: "*_generate_mut_fasta.log"
   - versions:
       - versions.yml:
           type: file
@@ -41,6 +72,7 @@ output:
           pattern: "versions.yml"
 authors:
   - "@johnoooh"
+  - "@nikhil"
 maintainers:
   - "@johnoooh"
-
+  - "@nikhil"
