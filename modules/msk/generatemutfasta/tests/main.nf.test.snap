@@ -2,7 +2,7 @@
     "generatemutfasta - maf - fasta - peptide length 9": {
         "content": [
             [
-                "versions.yml:md5,65c59a80be6223d8e3876206f066b67d"
+                "versions.yml:md5,c225f94e35ae84fb0d8253e5bffedb59"
             ],
             [
                 [
@@ -10,7 +10,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.MUT.sequences.fa:md5,c6ca4ae56a0b335d43c60b719e2549ec"
+                    "test.MUT.sequences.fa:md5,88123168aac5089b302e8ce7b2329f07"
                 ]
             ],
             [
@@ -19,7 +19,7 @@
                         "id": "test",
                         "single_end": false
                     },
-                    "test.WT.sequences.fa:md5,a4ce79b3b4de736678c89bbfc90c9790"
+                    "test.WT.sequences.fa:md5,fbfb486ff02899875d14d24a06622955"
                 ]
             ],
             "test_generate_mut_fasta.log"
@@ -33,7 +33,7 @@
     "generatemutfasta - maf - fasta": {
         "content": [
             [
-                "versions.yml:md5,65c59a80be6223d8e3876206f066b67d"
+                "versions.yml:md5,c225f94e35ae84fb0d8253e5bffedb59"
             ],
             [
                 [
@@ -92,7 +92,7 @@
                     ]
                 ],
                 "3": [
-                    "versions.yml:md5,65c59a80be6223d8e3876206f066b67d"
+                    "versions.yml:md5,c225f94e35ae84fb0d8253e5bffedb59"
                 ],
                 "mut_fasta": [
                     [
@@ -113,7 +113,7 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,65c59a80be6223d8e3876206f066b67d"
+                    "versions.yml:md5,c225f94e35ae84fb0d8253e5bffedb59"
                 ],
                 "wt_fasta": [
                     [
