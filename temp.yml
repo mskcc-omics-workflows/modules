@@ -1,73 +1,85 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
-name: "gbcms"
-description:
-  This module wraps GetBaseCountsMultiSample, which calculates the base
-  counts in multiple BAM files for all the sites in a given VCF file or MAF file
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
+name: "netmhcpan4"
+description: Predicts binding of neoantigen peptides
 keywords:
-  - basecount
-  - bams
-  - vcf
+  - immune
+  - netmhcpan
+  - genomics
 tools:
-  - "gbcms":
+  - "netmhcpan":
       description:
-        "Calculate the base counts in multiple BAM files for all the sites
-        in a given VCF file or MAF file"
-      homepage: "https://github.com/msk-access/GetBaseCountsMultiSample"
-      documentation: "https://github.com/msk-access/GetBaseCountsMultiSample/blob/master/README.md"
+        " Runs netMHCpan and outputs tsvs and STDout for mutated and wild
+        type neoantigens"
+      homepage: "https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/"
+      documentation: "https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/"
+      licence: ["MIT"]
+      identifier: biotools:netmhcpan
 
-      identifier: ""
 input:
   # Only when we have meta
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'test', single_end:false ]`
-    - bam:
+          e.g. `[ id:'sample1', single_end:false ]`
+    - inputFasta:
         type: file
         description:
-          Input bam file, in the format of SAMPLE_NAME:BAM_FILE. This paramter
-          need to be specified at least once
-        pattern: "*.bam"
-    - bambai:
-        type: file
-        description: Index of Bam
-        pattern: "*.bai"
-    - variant_file:
+          Multifasta containing Mutated peptides or Wildtype peptides generated
+          from generatemutfasta
+        pattern: "*.{fa}"
+    - inputSVFasta:
         type: file
         description:
-          Input variant file in TCGA maf format. --maf or --vcf need to be
-          specified at least once. But --maf and --vcf are mutually exclusive
-        pattern: "*.{maf,vcf}"
-    - output:
+          Multifasta containing Mutated peptides or Wildtype peptides from
+          NeoSV
+        pattern: "*.{fa}"
+    - hlaString:
         type: string
-        description: Output file
-  - - fasta:
-        type: file
-        description: Input reference sequence file
-        pattern: "*.fasta"
-  - - fastafai:
-        type: file
-        description: Index of the reference Fasta
-        pattern: "*.fai"
+        description:
+          HLA string formatted by generatehlastring.  Typically a comma separated
+          string of HLAs.
+    - inputType:
+        type: string
+        description:
+          Allows netmhcpan to run in parallel. Should be 'MUT' or 'WT', it
+          will kick off two jobs. make a channel.Of('MUT','WT') outside the module as
+          an input. Running them in series is kicked off by putting in anything other
+          than MUT or WT.
+        pattern: "WT,MUT"
 output:
-  - variant_file:
-      - meta:
+  #Only when we have meta
+  - xls:
+      - output_meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.xls":
           type: file
-          description:
-            base counts in multiple BAM files for all the sites in a given
-            VCF file or MAF file
-          pattern: "*.{vcf,maf}"
-      - "*.{vcf,maf}":
-          type: file
-          description:
-            base counts in multiple BAM files for all the sites in a given
-            VCF file or MAF file
-          pattern: "*.{vcf,maf}"
+          description: XLS file of netMHC. A poorly formated file of neoantigens. This contains the MUT or WT antigens
+          pattern: "*.WT.xls,*.MUT.xls"
+  - netmhcpanoutput:
+      - output_meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+          pattern: "*.WT.netmhcpan.output,*.MUT.netmhcpan.output"
+      - "*.netmhcpan.output":
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+          pattern: "*.WT.netmhcpan.output,*.MUT.netmhcpan.output"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@buehlere"
+  - "@johnoooh"
+  - "@nikhil"
+maintainers:
+  - "@johnoooh"
+  - "@nikhil"
