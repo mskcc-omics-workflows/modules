@@ -1,46 +1,66 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "mutalyzer_normalizer"
-description: Normalize and predict a protein sequence from a HGVS notation variant
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
+name: "gbcmsrs_merge"
+description:
+  Merge per-BAM-type genotyped MAFs (e.g. duplex/simplex) produced by gbcms
+  into a single type-prefixed output
 keywords:
-  - annotation
-  - fasta
-  - gff3
-  - Ensembl
-  - RefSeq
-  - Mutalyzer
+  - merge
+  - genotyping
+  - maf
+  - duplex
 tools:
-  - mutalyzer:
-      description: "A tool primarily designed to check descriptions of sequence variants according to the Human Genome Sequence Variation Society (HGVS) guidelines."
-      documentation: "https://mutalyzer.readthedocs.io/en/latest/"
-      licence: ["MIT"]
+  - "gbcms":
+      description:
+        "A high-performance, orientation-aware genotype counting system for
+        genomic variants (Rust rewrite of GetBaseCountsMultiSample)"
+      homepage: "https://github.com/msk-access/gbcms"
+      documentation: "https://msk-access.github.io/gbcms/"
+      tool_dev_url: "https://github.com/msk-access/gbcms"
+      licence: ["AGPL-3.0"]
       identifier: ""
+
 input:
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'pair_id' ]`
-    - hgvs_description:
+          e.g. `[ id:'test' ]`
+    - types:
         type: string
-        description: HGVS description with transcript and HGVS variant, e.g. ENST00000359963:c.900C>G
-        pattern: "*.:.*"
-  - - mutalyzer_cache:
+        description:
+          List of BAM-type labels (e.g. `['duplex', 'simplex']`), parallel
+          to `mafs`, used to prefix the count columns of each input MAF. At least 2
+          required.
+    - mafs:
         type: file
-        description: Mutatalyzer cache to use with the normalizer
-        pattern: "*.tar.gz"
+        description:
+          List of genotyped MAF files to merge, parallel to `types`. At least
+          2 required.
+        pattern: "*.maf"
+        ontologies: []
 output:
-  - normalized_model:
-      - "*.json":
+  - merged:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'test' ]`
+      - "*.merged.maf":
           type: file
-          description: Mutatalyzer normalized result
-          pattern: "*.json"
+          description:
+            Outer-joined MAF with type-prefixed count columns from all input
+            MAFs
+          pattern: "*.merged.maf"
+          ontologies: []
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
+          ontologies:
+            - edam: http://edamontology.org/format_3750 # YAML
 authors:
-  - "@nikhil"
+  - "@shahr"
 maintainers:
-  - "@nikhil"
-  - "@johnoooh"
+  - "@buehlere"
+  - "@shahr"
