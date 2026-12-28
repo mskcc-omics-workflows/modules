@@ -1,104 +1,189 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "netmhc3"
-description: Predicts binding of neoantigen peptides
+name: "facets"
+description:
+  Algorithm to implement Fraction and Allele specific Copy number Estimate
+  from Tumor/normal Sequencing.
 keywords:
-  - immune
-  - netmhc
-  - genomics
+  - facets
+  - pileup
+  - Allele specific
+  - Copy number
 tools:
-  - "netmhc3":
-      description:
-        "Runs netMHC and outputs tsvs and STDout for mutated and wild type
-        neoantigens"
-      homepage: "https://services.healthtech.dtu.dk/services/netmhc-4.1/"
-      documentation: "https://services.healthtech.dtu.dk/services/netmhc-4.1/"
+  - "facets-suite":
+      description: "An R package with functions to run"
+      homepage: "https://github.com/mskcc/facets-suite"
+      documentation: "https://github.com/mskcc/facets-suite"
       licence: ["MIT"]
-      identifier: ""
+      identifier: biotools:facets
+  - "facets":
+      description:
+        "Algorithm to implement Fraction and Allele specific Copy number
+        Estimate from Tumor/normal Sequencing."
+      homepage: "https://github.com/mskcc/facets"
+      documentation: "https://github.com/mskcc/facets"
+      doi: "10.1093/nar/gkw520"
 
+      identifier: biotools:facets
 input:
-  # Only when we have meta
   - - meta:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'sample1', single_end:false ]`
-    - inputFasta:
+          e.g. `[ id:'pair_id' ]`
+    - snp_pileup:
         type: file
-        description:
-          Multifasta containing Mutated peptides or Wildtype peptides generated
-          from generatemutfasta
-        pattern: "*.{fa}"
-    - inputSVFasta:
-        type: file
-        description:
-          Multifasta containing Mutated peptides or Wildtype peptides from
-          NeoSV
-        pattern: "*.{fa}"
-    - hlaString:
-        type: string
-        description:
-          HLA string formatted by generatehlastring.  Typically a comma separated
-          string of HLAs.
-    - inputType:
-        type: string
-        description:
-          Allows netmhc to run in parallel. Should be 'MUT' or 'WT', it
-          will kick off two jobs. make a channel.Of('MUT','WT') outside the module as
-          an input. Running them in series is kicked off by putting in anything other
-          than MUT or WT.
-        pattern: "WT,MUT"
+        description: The pileup file
+        pattern: "*.snp_pileup.gz"
+    - legacy_output_mode:
+        type: boolean
+        description: Flag to run Facets in legacy output mode
 output:
-  #Only when we have meta
-  - netmhcoutput:
-      - output_meta:
+  - purity_seg:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "*.netmhc.output":
+            e.g. `[ id:'pair_id' ]`
+      - "*_purity.seg":
           type: file
-          description:
-            STDOUT file of netMHC.  A poorly formated file of neoantigens.  This
-            contains either the MUT or WT neoantigens. Neoantigenutils contains a parser
-            for this file.
-          pattern: "*.WT.netmhc.output,*.MUT.netmhc.output"
-
-  - xls:
-      - output_meta:
+          description: The purity seg file
+          pattern: "*_purity.seg"
+  - purity_r_data:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "*.xls":
+            e.g. `[ id:'pair_id' ]`
+      - "*_purity.?d*":
           type: file
-          description:
-            XLS file of netMHC. A poorly formated file of neoantigens. This
-            contains the MUT or WT antigens
-          pattern: "*.WT.xls,*.MUT.xls"
-
-  - netmhc_hla_files:
-      - output_meta:
+          description: The purity R data file
+          pattern: "*_purity.?d*"
+  - purity_png:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "*.hla_*.txt":
+            e.g. `[ id:'pair_id' ]`
+      - "*_purity*png":
           type: file
-          description:
-            STDOUT file of netMHC.  A poorly formated file of neoantigens.  This
-            contains either the MUT or WT neoantigens. Neoantigenutils contains a parser
-            for this file.
-          pattern: "*.hla_accepted.txt,*.hla_rejected.txt"
-
+          description: The purity png file. In legacy output the file would match *.CNCF.png
+          pattern: "*_purity*png"
+  - purity_out:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*_purity.out":
+          type: file
+          description: The purity out file. Only in legacy output mode.
+          pattern: "*_purity.out"
+  - purity_cncf_txt:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*_purity.cncf.txt":
+          type: file
+          description: The purity cncf file. Only in legacy output mode.
+          pattern: "*_purity.cncf.txt"
+  - hisens_seg:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*_hisens.seg":
+          type: file
+          description: The hisens seg file
+          pattern: "*_hisens.seg"
+  - hisens_r_data:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*_hisens.?d*":
+          type: file
+          description: The hisens R data file
+          pattern: "*_hisens.?d*"
+  - hisens_png:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*_hisens*png":
+          type: file
+          description: The hisens png file. In legacy output the file would match *.CNCF.png
+          pattern: "*_hisens*png"
+  - hisens_out:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*_hisens.out":
+          type: file
+          description: The hisense out file. Only in legacy output mode.
+          pattern: "*_hisens.out"
+  - hisens_cncf_txt:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*_hisens.cncf.txt":
+          type: file
+          description: The hisens cncf file. Only in legacy output mode.
+          pattern: "*_hisens.cncf.txt"
+  - qc_txt:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*.qc.txt":
+          type: file
+          description: The qc file
+          pattern: "*.qc.txt"
+  - gene_level_txt:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*.gene_level.txt":
+          type: file
+          description: The gene level file
+          pattern: "*.gene_level.txt"
+  - arm_level_txt:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - "*.arm_level.txt":
+          type: file
+          description: The arm level file
+          pattern: "*.arm_level.txt"
+  - output_txt:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'pair_id' ]`
+      - ${meta.id}.txt:
+          type: file
+          description: The facets output log file. Format [id].txt
+          pattern: "*.txt"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
-
 authors:
-  - "@johnoooh"
   - "@nikhil"
 maintainers:
-  - "@johnoooh"
   - "@nikhil"
