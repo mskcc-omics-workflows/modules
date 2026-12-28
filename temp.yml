@@ -1,90 +1,47 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neoantigenutils_neoantigeninput"
-description:
-  This module take several inputs to the Lukza neoantigen pipeline and
-  combines them into a single json file ready for input into their pipeline
+name: "mutalyzer_retriever"
+description: Generate the mutalyzer cache from a genomic annotation data source
 keywords:
-  - neoantigen
-  - aggregate
-  - genomics
+  - annotation
+  - fasta
+  - gff3
+  - Ensembl
+  - RefSeq
+  - Mutalyzer
 tools:
-  - neoantigen_utils:
-      description: "Collection of helper scripts for neoantigen processing"
-      documentation: "https://github.com/mskcc-omics-workflows/modules"
-      licence: [""]
+  - mutalyzer:
+      description: "A tool primarily designed to check descriptions of sequence variants according to the Human Genome Sequence Variation Society (HGVS) guidelines."
+      documentation: "https://mutalyzer.readthedocs.io/en/latest/"
+      licence: ["MIT"]
       identifier: ""
 
 input:
   - - meta:
         type: map
         description: |
-          Groovy Map containing sample information.  Maybe cohort and patient_id as well?
-          e.g. `[ id:'sample1', single_end:false ]`
-    - inputMaf:
+          Groovy Map containing resource information
+          e.g. `[ id:'resource_id' ]`
+    - fasta:
         type: file
-        description: Maf outputtted by Tempo that was run through phyloWGS
-        pattern: "*.{maf}"
-    - inputBedpe:
+        description: A gzipped Human fasta file, ideally compressed with bgzip
+        pattern: "*.{fa.gz,fasta.gz,fa.bgz,fasta.bgz}"
+    - gff3:
         type: file
-        description: bedpe file containing SVs
-        pattern: "winners.{tsv}"
-    - hlaFile:
-        type: file
-        description: HLA tsv outputtted by Polysolver
-        pattern: "winners.{tsv}"
-  - - meta2:
-        type: map
-        description: |
-          Groovy Map containing sample information.  Maybe cohort and patient_id as well?
-          e.g. `[ id:'sample1', single_end:false ]`
-    - phyloWGSsumm:
-        type: file
-        description: Summ json outputtted by phyloWGS
-        pattern: "*.{json.gz}"
-    - phyloWGSmut:
-        type: file
-        description: Summary json outputtted by phyloWGS
-        pattern: "*.{json.gz}"
-    - phyloWGSfolder:
-        type: file
-        description: Folder of mutations in trees output by PhyloWGS
-        pattern: ".{zip}"
-  - - meta3:
-        type: map
-        description: |
-          Groovy Map containing sample information.  Maybe cohort and patient_id as well?
-          e.g. `[ id:'sample1', single_end:false ]`
-    - mutNetMHCpan:
-        type: file
-        description:
-          tsv formatted output from netMHCpan with the mutated neoantigens
-          .
-        pattern: ".{tsv}"
-    - wtNetMHCpan:
-        type: file
-        description:
-          tsv formatted STDOUT file of netMHCpan.  A poorly formated file
-          of neoantigens.  This containes the wild type antigens
-        pattern: ".{tsv}"
+        description: Gff3 file representing human annotation
+        pattern: "*.gff3"
 output:
-  - json:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "*.json":
+  - mutalyzer_cache:
+      - "*.tar.gz":
           type: file
-          description: output combined Json ready for input into the neoantigen pipeline
-          pattern: "*.{json}"
+          description: Mutatalyzer cache to use with the normalizer
+          pattern: "*.tar.gz"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@johnoooh"
   - "@nikhil"
 maintainers:
-  - "@johnoooh"
   - "@nikhil"
+  - "@johnoooh"
