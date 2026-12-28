@@ -30,8 +30,8 @@ jobs:
 
       - name: Download pinned YAML-to-Markdown converter
         run: |
-          curl -fsSLo yaml_to_md.py https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/yaml_to_md.py
-          curl -fsSLo requirements.txt https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/requirements.txt
+          curl -fsSL --retry 5 --retry-all-errors -o yaml_to_md.py https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/yaml_to_md.py
+          curl -fsSL --retry 5 --retry-all-errors -o requirements.txt https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/requirements.txt
 
       - name: Install converter dependencies
         run: |

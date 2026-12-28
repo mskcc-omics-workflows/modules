@@ -157,8 +157,8 @@ jobs:
           fi
       - name: Download convertor from yml to md
         run: |
-          curl -o ${{ github.workspace }}/yaml_to_md.py https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/yaml_to_md.py
-          curl -o ${{ github.workspace }}/requirements.txt https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/requirements.txt
+          curl -fsSL --retry 5 --retry-all-errors -o ${{ github.workspace }}/yaml_to_md.py https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/yaml_to_md.py
+          curl -fsSL --retry 5 --retry-all-errors -o ${{ github.workspace }}/requirements.txt https://raw.githubusercontent.com/mskcc-omics-workflows/yaml_to_md/0.0.3/requirements.txt
       - name: Give convertor permissions
         run: chmod +x yaml_to_md.py
       - name: Install python packages
@@ -242,7 +242,7 @@ jobs:
             ${{ env.SUBWORKFLOW }}
       - name: Add to SUMMARY for new features
         run: |
-          curl -o ${{ github.workspace }}/update_summary.py https://raw.githubusercontent.com/mskcc-omics-workflows/modules/release/0.2.4/.github/workflows/update_summary.py
+          curl -fsSL --retry 5 --retry-all-errors -o ${{ github.workspace }}/update_summary.py https://raw.githubusercontent.com/mskcc-omics-workflows/modules/release/0.2.4/.github/workflows/update_summary.py
           python ${{ github.workspace }}/update_summary.py SUMMARY.md "${{ env.SW_NAME }}" ${{ env.SUMMARY_TYPE }} > tmp_summary.md
           mv tmp_summary.md SUMMARY.md
       - name: Check for changes
