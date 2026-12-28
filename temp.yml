@@ -1,11 +1,12 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neoantigenutils_generatehlastring"
-description: Generate the hla string for netmhc tools
+name: "neoantigenutils_convertannotjson"
+description:
+  Takes the output of the neoantigen ediitng subworkflow and converts the
+  annotated neoantigens to tsv format.
 keywords:
   - neoantigen
-  - string
-  - netmhc
-  - hla
+  - tsv
+  - peptides
 tools:
   - neoantigen_utils:
       description: "Collection of helper scripts for neoantigen processing"
@@ -18,21 +19,22 @@ input:
         type: map
         description: |
           Groovy Map containing sample information.
-          e.g. `[ id:'sample1', single_end:false ]`
-    - inputHLA:
+          e.g. `[ id:'sample1']`
+    - annotatedJSON:
         type: file
-        description: |
-          HLA typing result. Either a POLYSOLVER winners file (winners.hla.txt) or an
-          HLA-HD final result file (*_final.result.txt). The format is detected from
-          the file contents; no flag is needed.
-        pattern: "*.{txt}"
+        description: Json annotated by the neoantigenediting subworkflow
+        pattern: "*annotated.json"
 output:
-  - hlastring:
+  - neoantigenTSV:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
+            e.g. `[ id:'sample1']`
+      - "*.tsv":
+          type: file
+          description: A reformatted file of neoantigens, now in TSV format!
+          pattern: "*.{tsv}"
   - versions:
       - versions.yml:
           type: file
@@ -40,7 +42,6 @@ output:
           pattern: "versions.yml"
 authors:
   - "@johnoooh"
-  - "@nikhil"
 maintainers:
   - "@johnoooh"
   - "@nikhil"
