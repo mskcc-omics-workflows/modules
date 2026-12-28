@@ -1,78 +1,47 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neoantigenutils_generatemutfasta"
-description: Generate the mutation fasta for netmhc tools
+name: "pvmaf_concat"
+description: a flexible command for concatenating maf files
 keywords:
-  - neoantigen
-  - fasta
-  - netmhc
-  - mutation
-  - hgvsc
-  - Mutalyzer
+  - sort
+  - example
+  - genomics
 tools:
-  - neoantigen_utils:
-      description: "Collection of helper scripts for neoantigen processing"
-      documentation: "https://github.com/mskcc-omics-workflows/modules"
-      licence: [""]
-      identifier: ""
-  - mutalyzer:
-      description: "A tool primarily designed to check descriptions of sequence variants according to the Human Genome Sequence Variation Society (HGVS) guidelines."
-      documentation: "https://mutalyzer.readthedocs.io/en/latest/"
+  - "pvmaf":
+      description: "provides a variety of commands for manipulating mafs."
+      homepage: "https://github.com/msk-access/postprocessing_variant_calls"
+      documentation: "https://cmo-ci.gitbook.io/postprocessing_variant_calls/"
       licence: ["MIT"]
       identifier: ""
 
 input:
+  # Only when we have meta
   - - meta:
         type: map
         description: |
-          Groovy Map containing sample information.
-          e.g. `[ id:'sample1', single_end:false ]`
-    - inputMaf:
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1', patient:'patient1' ]`
+    - maf_files:
         type: file
-        description: Maf outputtted by Tempo that was run through phyloWGS
-        pattern: "*.maf"
-  - - mutalyzer_cache:
-        type: file
-        description: Mutatalyzer cache to use with the normalizer
-        pattern: "*.tar.gz"
+        description: list of maf files to concatenate
+        pattern: "*.{maf}"
 output:
-  - mut_fasta:
+  #Only when we have meta
+  - maf:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "*_out/*.MUT.sequences.fa":
+            e.g. `[ id:'sample1', patient:'patient1' ]`
+      - "*.maf":
           type: file
-          description: Mutated fasta sequence
-          pattern: "*.MUT.sequences.fa"
-  - wt_fasta:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "*_out/*.WT.sequences.fa":
-          type: file
-          description: Wildtype fasta sequence
-          pattern: "*.WT.sequences.fa"
-  - mut_fasta_log:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "*_out/*_generate_mut_fasta.log":
-          type: file
-          description: Log file for the mutated fasta generation
-          pattern: "*_generate_mut_fasta.log"
+          description: concatenated maf file
+          pattern: "*.{maf}"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
 maintainers:
-  - "@johnoooh"
-  - "@nikhil"
+  - "@buehlere"
