@@ -1,16 +1,14 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "ppflagfixer"
-## TODO nf-core: Add a description of the module and list keywords
-description: pplag-fixer for a single bam file
+name: "phylowgs_createinput"
+description: Create input files for phylowgs
 keywords:
-  - ppflag
-  - fixer
-  - bams
+  - phylowgs
+  - cnvs
+  - parser
 tools:
-  - "htstools":
-      description: "Contains tools to process bam files for downstream copy number analysis."
-      homepage: "https://github.com/mskcc/htstools"
-      documentation: "https://github.com/mskcc/htstools"
+  - "phylowgs_createinput":
+      description: "create phylowgs expected input"
+      homepage: "https://genomebiology.biomedcentral.com/articles/10.1186/s13059-015-0602-8"
+      tool_dev_url: "https://github.com/mskcc/phylowgs"
 
       identifier: ""
 input:
@@ -18,32 +16,36 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'sample_name' ]`
-    - process_bam:
+          e.g. `[ id:'sample1', single_end:false ]`
+    - unfilteredmaf:
         type: file
-        description: Sorted BAM/CRAM/SAM file
-        pattern: "*.{bam,cram,sam}"
-    - process_bam_index:
+        description: unfiltered maf file with read counts
+        pattern: "*.maf"
+    - cnv:
         type: file
-        description: "Index of the process bam file"
-        pattern: "*.bai"
+        description: converted cnv file for phylowgs
+        pattern: "*.txt"
 output:
-  - ppflag_bam:
+  - phylowgsinput:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample_name' ]`
-      - ppflag.*.bam:
+            e.g. `[ id:'sample1', single_end:false ]`
+      - cnv_data.txt:
           type: file
-          description: Sorted BAM/CRAM/SAM file
-          pattern: "*.{bam,cram,sam}"
+          description: cnv_data.txt and ssm_data.txt
+          pattern: "*.txt"
+      - ssm_data.txt:
+          type: file
+          description: cnv_data.txt and ssm_data.txt
+          pattern: "*.txt"
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
 authors:
-  - "@huyu335"
+  - "@pintoa1-mskcc"
 maintainers:
-  - "@huyu335"
+  - "@pintoa1-mskcc"
