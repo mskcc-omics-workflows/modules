@@ -1,2 +1,2 @@
-mutalyzer/retriever:
-  - "modules/msk/mutalyzer/retriever/**"
+mutalyzer/normalizer:
+  - "modules/msk/mutalyzer/normalizer/**"

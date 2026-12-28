@@ -12,7 +12,7 @@ workflow NETMHCSTABANDPAN {
 
     main:
 
-    ch_versions = Channel.empty()
+    ch_versions = channel.empty()
 
     ch_netmhcinput = createNETMHCInput(ch_fasta_and_hla, ch_sv_fasta)
 
@@ -20,11 +20,12 @@ workflow NETMHCSTABANDPAN {
 
     ch_versions = ch_versions.mix(NETMHCSTABPAN.out.versions)
 
-    merged_pan_and_stab = Channel.empty()
+    merged_pan_and_stab = channel.empty()
 
     merged_pan_and_stab = merged_pan_and_stab.mix( NETMHCSTABPAN.out.netmhcstabpanoutput )
 
-    if ( params.netmhc3 ) {
+    // Strict syntax passes CLI params as strings, so `--netmhc3 false` would be truthy
+    if ( params.netmhc3.toString() == 'true' ) {
 
         NETMHC3( ch_netmhcinput )
         ch_versions = ch_versions.mix(NETMHC3.out.versions)
@@ -48,27 +49,30 @@ workflow NETMHCSTABANDPAN {
 }
 
 def createNETMHCInput(fastas_and_hla, sv_fastas) {
-        fastas_and_hla_channel = fastas_and_hla
-            .map{
-                new Tuple(it[0],it)
+        def fastas_and_hla_channel = fastas_and_hla
+            .map{ row ->
+                [row[0],row]
                 }
 
-        sv_fastas_channel = sv_fastas
-            .map{
-                new Tuple(it[0],it)
+        def sv_fastas_channel = sv_fastas
+            .map{ row ->
+                [row[0],row]
                 }
 
-        merged_mut = fastas_and_hla_channel
+        // Callers are expected to pre-pad sv_fastas with [meta, []] for samples without SV data,
+        // so this is a plain inner join — each sample emits as soon as its fastas are ready and
+        // we never have to wait for the SV channel to close.
+        def merged_mut = fastas_and_hla_channel
             .join(sv_fastas_channel, by:0)
-            .map({
-                new Tuple(it[1][0], it[1][1], it[2][1], it[1][3], "MUT")
+            .map({ row ->
+                [row[1][0], row[1][1], row[2][1], row[1][3], "MUT"]
             })
 
-        merged_wt = fastas_and_hla_channel
+        def merged_wt = fastas_and_hla_channel
             .join(sv_fastas_channel, by:0)
-            .map({
-                new Tuple(it[1][0], it[1][2], it[2][2], it[1][3], "WT")
+            .map({ row ->
+                [row[1][0], row[1][2], row[2][2], row[1][3], "WT"]
             })
-        merged = merged_mut.mix(merged_wt)
+        def merged = merged_mut.mix(merged_wt)
         return merged
 }
