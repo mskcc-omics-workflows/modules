@@ -1,14 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "genotypevariants_all"
-description: write your description here
+name: "netmhc3"
+description: Predicts binding of neoantigen peptides
 keywords:
-  - genotype
-  - bams
-  - maf
+  - immune
+  - netmhc
+  - genomics
 tools:
-  - "genotypevariants":
-      description: "module supports genotyping and merging small variants (SNV and INDELS)."
-      documentation: "https://genotype-variants.readthedocs.io/en/latest/"
+  - "netmhc3":
+      description:
+        "Runs netMHC and outputs tsvs and STDout for mutated and wild type
+        neoantigens"
+      homepage: "https://services.healthtech.dtu.dk/services/netmhc-4.1/"
+      documentation: "https://services.healthtech.dtu.dk/services/netmhc-4.1/"
       licence: ["MIT"]
       identifier: ""
 
@@ -18,71 +21,84 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'sample1', patient:'patient_1' ]`
-    - bam_standard:
-        type: file
-        description: Full path to standard bam file.
-        pattern: "*.{bam}"
-    - bai_standard:
+          e.g. `[ id:'sample1', single_end:false ]`
+    - inputFasta:
         type: file
         description:
-          Requires the standard .bai file is present at same location as
-          the bam file.
-        pattern: "*.{bai}"
-    - bam_duplex:
-        type: file
-        description: Full path to duplex bam file.
-        pattern: "*.{bam}"
-    - bai_duplex:
+          Multifasta containing Mutated peptides or Wildtype peptides generated
+          from generatemutfasta
+        pattern: "*.{fa}"
+    - inputSVFasta:
         type: file
         description:
-          Requires the duplex .bai file is present at same location as the
-          bam file.
-        pattern: "*.{bai}"
-    - bam_simplex:
-        type: file
-        description: Full path to simplex bam file.
-        pattern: "*.{bam}"
-    - bai_simplex:
-        type: file
+          Multifasta containing Mutated peptides or Wildtype peptides from
+          NeoSV
+        pattern: "*.{fa}"
+    - hlaString:
+        type: string
         description:
-          Requires the simplex .bai file is present at same location as the
-          bam file.
-        pattern: "*.{bai}"
-    - maf:
-        type: file
-        description: Full path to small variants input file in MAF format
-        pattern: "*.{maf}"
-  - - fasta:
-        type: file
-        description: The reference fasta file
-        pattern: "*.fasta"
-  - - fai:
-        type: file
-        description: Index of reference fasta file
-        pattern: "*.fasta.fai"
+          HLA string formatted by generatehlastring.  Typically a comma separated
+          string of HLAs.
+    - inputType:
+        type: string
+        description:
+          Allows netmhc to run in parallel. Should be 'MUT' or 'WT', it
+          will kick off two jobs. make a channel.Of('MUT','WT') outside the module as
+          an input. Running them in series is kicked off by putting in anything other
+          than MUT or WT.
+        pattern: "WT,MUT"
 output:
   #Only when we have meta
-  - maf:
-      - meta:
+  - netmhcoutput:
+      - output_meta:
           type: map
           description: |
             Groovy Map containing sample information
-            e.g. `[ id:'sample1', patient:'patient_1' ]`
-      - "*.maf":
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.netmhc.output":
           type: file
           description:
-            Genotyped maf for each bam provided and a merged genotyped maf.
-            The mafs will be labelled with patient identifier or sample identifier as
-            the prefix, and end with the type of bam (duplex, simplex, or standard). The
-            sample identifier is prioritized.
-          pattern: "*.{mafs}"
+            STDOUT file of netMHC.  A poorly formated file of neoantigens.  This
+            contains either the MUT or WT neoantigens. Neoantigenutils contains a parser
+            for this file.
+          pattern: "*.WT.netmhc.output,*.MUT.netmhc.output"
+
+  - xls:
+      - output_meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.xls":
+          type: file
+          description:
+            XLS file of netMHC. A poorly formated file of neoantigens. This
+            contains the MUT or WT antigens
+          pattern: "*.WT.xls,*.MUT.xls"
+
+  - netmhc_hla_files:
+      - output_meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*.hla_*.txt":
+          type: file
+          description:
+            STDOUT file of netMHC.  A poorly formated file of neoantigens.  This
+            contains either the MUT or WT neoantigens. Neoantigenutils contains a parser
+            for this file.
+          pattern: "*.hla_accepted.txt,*.hla_rejected.txt"
+
   - versions:
       - versions.yml:
           type: file
           description: File containing software versions
           pattern: "versions.yml"
+
 authors:
-  - "@buehlere"
+  - "@johnoooh"
+  - "@nikhil"
 maintainers:
-  - "@buehlere"
+  - "@johnoooh"
+  - "@nikhil"
