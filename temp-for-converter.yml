@@ -1,78 +1,67 @@
-name: hlahd_from_bam
-description: "Extract the HLA region from a coordinate-sorted BAM file, optionally\
-  \ revert\nbase quality score recalibration with GATK4 RevertSam, convert to paired\n\
-  FASTQ files with samtools fastq, and run HLA-HD for high-resolution HLA\ntyping.\n\
-  \nConfiguration notes:\n  - SAMTOOLS_VIEW `ext.args` must restrict to the HLA region\
-  \ (e.g.\n    `-b chr6:28000000-34000000`, or `-b 6:28000000-34000000` for b37\n\
-  \    contig names); without it HLA-HD runs on the whole BAM.\n  - Do not pass `-N`\
-  \ in SAMTOOLS_FASTQ `ext.args`: `/1` `/2` read-name\n    suffixes break HLA-HD mate\
-  \ pairing and produce false allele calls.\n  - HLAHD `ext.args2` sets HLA-HD `-m`,\
-  \ the minimum read LENGTH (default\n    100), not a read count; see the hlahd module.\n"
+name: generate_mutated_peptides
+description: Generate mutated peptides from an annotated MAF
 keywords:
-- HLA
-- typing
-- BAM
-- immunology
-- samtools
-- gatk4
+- peptides
+- maf
+- neoantigen
+- fasta
 components:
-- samtools/view
-- gatk4/revertsam
-- samtools/collate
-- samtools/fastq
-- hlahd
+- mutalyzer/retriever
+- generatemutfasta
 input:
-- meta:
-    type: map
-    description: 'Groovy Map containing sample information.
-
-      e.g. [ id:''sample_01'', single_end:false ]
-
-      '
-- bam:
+- ch_maf_hla_sv:
+    type: object
+    description: "Object containing sample metadata and input files.\nProperties:\n\
+      \  - meta: Groovy Map containing sample information, e.g. [ id:'sample1', single_end:false\
+      \ ]\n  - maf: The input containing the maf file\n  - hla: The input containing\
+      \ the hla file\n  - sv: The input containing the sv file\n"
+    pattern: '*.{maf,hla.txt,bedpe}'
+- ref_fasta:
     type: file
-    description: 'Input BAM file. Must be coordinate-sorted and indexed.
-
-      '
-    pattern: '*.bam'
-- bai:
+    description: A gzipped Human fasta file, ideally compressed with bgzip
+    pattern: '*.{fa.gz,fasta.gz,fa.bgz}'
+- gff3:
     type: file
-    description: BAM index file.
-    pattern: '*.bai'
-- skip_revert_sam:
-    type: boolean
-    description: 'When true, skip the GATK4 RevertSam step. Set to true if the BAM
-      was
-
-      not processed with base quality score recalibration (BQSR), or if
-
-      original base qualities have already been restored.
-
-      '
+    description: Gff3 file representing human annotation
+    pattern: '*.gff3'
+- gtf:
+    type: file
+    description: Ensemble gtf resource file
+    pattern: '*.{gtf.gz}'
+- cdna:
+    type: file
+    description: The resource channel containing the cdna file
+    pattern: '*.{fa.gz}'
 output:
-- result:
-    type: map
-    description: 'Groovy Map containing sample information.
+- mut_fasta:
+    type: file
+    description: 'Mutated fasta sequence output.
 
-      Tab-separated HLA allele calls for all typed loci produced by
-
-      HLA-HD. One file per sample.
+      Contains: meta (Groovy Map with sample information) and mutated sequences file
 
       '
-    pattern: '**/result/*_final.result.txt'
-- result_per_locus:
-    type: map
-    description: 'Groovy Map containing sample information.
+    pattern: '*_out/*.MUT.sequences.fa'
+- wt_fasta:
+    type: file
+    description: 'Wildtype fasta sequence output.
 
-      Per-locus HLA estimation files produced by HLA-HD.
+      Contains: meta (Groovy Map with sample information) and wildtype sequences file
 
       '
-    pattern: '**/result/*_*.est.txt'
+    pattern: '*_out/*.WT.sequences.fa'
+- mut_fasta_log:
+    type: file
+    description: 'Log file for the mutated fasta generation.
+
+      Contains: meta (Groovy Map with sample information) and generation log
+
+      '
+    pattern: '*_out/*_generate_mut_fasta.log'
 - versions:
     type: file
-    description: File containing software versions for all tools used.
+    description: File containing software versions
     pattern: versions.yml
 authors:
-- '@johnoooh'
+- '@nikhil'
 maintainers:
-- '@johnoooh'
+- '@nikhil'
