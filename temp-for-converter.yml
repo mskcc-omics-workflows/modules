@@ -1,67 +1,48 @@
-name: generate_mutated_peptides
-description: Generate mutated peptides from an annotated MAF
+name: neoantigen_editing
+description: Compute fitness and quality of the neoantigens
 keywords:
-- peptides
-- maf
-- neoantigen
-- fasta
+- neoantigenediting
+- neoantigens
+- fitness
 components:
-- mutalyzer/retriever
-- generatemutfasta
+- neoantigenediting/computefitness
+- neoantigenediting/aligntoiedb
 input:
-- ch_maf_hla_sv:
-    type: object
-    description: "Object containing sample metadata and input files.\nProperties:\n\
-      \  - meta: Groovy Map containing sample information, e.g. [ id:'sample1', single_end:false\
-      \ ]\n  - maf: The input containing the maf file\n  - hla: The input containing\
-      \ the hla file\n  - sv: The input containing the sv file\n"
-    pattern: '*.{maf,hla.txt,bedpe}'
-- ref_fasta:
+- neoantigenInput_ch:
     type: file
-    description: A gzipped Human fasta file, ideally compressed with bgzip
-    pattern: '*.{fa.gz,fasta.gz,fa.bgz}'
-- gff3:
+    description: 'The input channel containing the json formatted for NeoantigenEditing
+      by the neoantigeninput module
+
+      Structure: [ val(meta), path(json) ]
+
+      '
+    pattern: '*.{json}'
+- iedbfasta:
     type: file
-    description: Gff3 file representing human annotation
-    pattern: '*.gff3'
-- gtf:
-    type: file
-    description: Ensemble gtf resource file
-    pattern: '*.{gtf.gz}'
-- cdna:
-    type: file
-    description: The resource channel containing the cdna file
-    pattern: '*.{fa.gz}'
+    description: 'The input channel containing the IEDB fasta file
+
+      Structure: [ val(meta), path(fasta) ]
+
+      '
+    pattern: '*.{fasta}'
 output:
-- mut_fasta:
+- annotated_output:
     type: file
-    description: 'Mutated fasta sequence output.
+    description: 'channel containing annpotated json output with neoantigen quality
 
-      Contains: meta (Groovy Map with sample information) and mutated sequences file
+      Structure: [ val(meta), [ annotated_json ] ]
 
       '
-    pattern: '*_out/*.MUT.sequences.fa'
-- wt_fasta:
-    type: file
-    description: 'Wildtype fasta sequence output.
-
-      Contains: meta (Groovy Map with sample information) and wildtype sequences file
-
-      '
-    pattern: '*_out/*.WT.sequences.fa'
-- mut_fasta_log:
-    type: file
-    description: 'Log file for the mutated fasta generation.
-
-      Contains: meta (Groovy Map with sample information) and generation log
-
-      '
-    pattern: '*_out/*_generate_mut_fasta.log'
+    pattern: '*.json'
 - versions:
     type: file
-    description: File containing software versions
+    description: 'File containing software versions
+
+      Structure: [ path(versions.yml) ]
+
+      '
     pattern: versions.yml
 authors:
-- '@nikhil'
+- '@johnoooh'
 maintainers:
-- '@nikhil'
+- '@johnoooh'
