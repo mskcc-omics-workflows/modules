@@ -1,13 +1,11 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "neoantigenutils_formatnetmhcpan"
-description:
-  Takes the standard out of netmhcpan tools and converts them to a tsv
-  for downstream processing
+name: "neoantigenutils_generatehlastring"
+description: Generate the hla string for netmhc tools
 keywords:
   - neoantigen
-  - tsv
-  - peptides
+  - string
   - netmhc
+  - hla
 tools:
   - neoantigen_utils:
       description: "Collection of helper scripts for neoantigen processing"
@@ -20,28 +18,21 @@ input:
         type: map
         description: |
           Groovy Map containing sample information.
-          typeMut indicated if a mutated fasta was used
-          fromStab indicates if the output was from netmhcstabpan
-          e.g. `[ id:'sample1', typeMut: false, fromStab: false ]`
-    - netmhcPanOutput:
+          e.g. `[ id:'sample1', single_end:false ]`
+    - inputHLA:
         type: file
-        description:
-          STDOUT file of netMHCstabpan or netMHC runs for MUT and WT.  A poorly formated
-          file of neoantigens.
-        pattern: "*.WT.*.output,*.MUT.*.output"
+        description: |
+          HLA typing result. Either a POLYSOLVER winners file (winners.hla.txt) or an
+          HLA-HD final result file (*_final.result.txt). The format is detected from
+          the file contents; no flag is needed.
+        pattern: "*.{txt}"
 output:
-  - netMHCpanreformatted:
+  - hlastring:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.tsv":
-          type: file
-          description:
-            A reformatted file of neoantigens and their binding affinities
-            output by netmhcpan or netmhcstabpan.  This contains the wild type antigens
-          pattern: "*.{tsv}"
   - versions:
       - versions.yml:
           type: file
