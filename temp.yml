@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "phylowgs_multievolve"
-description: Create trees from input from phylowgs_createinput
+name: "phylowgs_writeresults"
+description: Write results from trees from phylowgs_multievolve
 keywords:
   - phylowgs
   - CNVs
   - FACETs
 tools:
-  - "phylowgs_multievolve":
-      description: "Program to create trees from input from phylowgs_createinput"
+  - "phylowgs_writeresults":
+      description: "Write results from trees from phylowgs_multievolve"
       homepage: "https://genomebiology.biomedcentral.com/articles/10.1186/s13059-015-0602-8"
       tool_dev_url: "https://github.com/mskcc/phylowgs"
 
@@ -18,25 +18,11 @@ input:
         description: |
           Groovy Map containing sample information
           e.g. `[ id:'sample1', single_end:false ]`
-    - cnv_data:
+    - trees:
         type: file
-        description: copy number input data from phylowgs_createinput
-        pattern: "*.{txt}"
-    - ssm_data:
-        type: file
-        description: mutation input data from phylowgs_createinput
-        pattern: "*.{txt}"
+        description: zip folder containing tree data from multievolve
+        pattern: "*.zip"
 output:
-  - trees:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - chains/trees.zip:
-          type: file
-          description: Zip file containing the completed trees
-          pattern: "trees.zip"
   - summ:
       - meta:
           type: map
