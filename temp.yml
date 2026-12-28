@@ -1,16 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "snppileup"
-description: Calculate snp pileups from a bam pair
+name: "neoantigenediting_computefitness"
+description: Compute fitness of the neoantigens
 keywords:
-  - snp
-  - pileup
-  - bams
-  - dbsnp
+  - neoantigenediting
+  - neoantigens
+  - fitness
 tools:
-  - "htstools":
-      description: "Contains tools to process bam files for downstream copy number analysis."
-      homepage: "https://github.com/mskcc/htstools"
-      documentation: "https://github.com/mskcc/htstools"
+  - "neoantigenediting":
+      description:
+        "Code for computing neoantigen qualities and for performing clone
+        composition predictions."
+      homepage: "https://www.nature.com/articles/s41586-022-04735-9"
+      tool_dev_url: "https://github.com/LukszaLab/NeoantigenEditing"
 
       identifier: ""
 input:
@@ -18,52 +19,27 @@ input:
         type: map
         description: |
           Groovy Map containing sample information
-          e.g. `[ id:'pair_id' ]`
-    - normal:
+          e.g. `[ id:'sample1', single_end:false ]`
+    - patient_data:
         type: file
-        description: "Normal bam file"
-        pattern: "*.bam"
-    - normal_index:
+        description: Patient data consisting of mutation, neoantigen, and tree information
+        pattern: "*.json"
+    - alignment_file:
         type: file
-        description: "Index of the normal bam file"
-        pattern: "*.bai"
-    - tumor:
-        type: file
-        description: "Tumor bam file"
-        pattern: "*.bam"
-    - tumor_index:
-        type: file
-        description: "Index of tumor bam file"
-        pattern: "*.bai"
-    - additional_bams:
-        type: list
-        description: List of additional bams to include
-    - additional_bam_index:
-        type: list
-        description: List of additional bam indexes to include
-  - - meta1:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'pair_id' ]`
-    - dbsnp:
-        type: file
-        description: The NCBI provided database vcf file on genetic variation
-        pattern: "*.vcf.gz"
-    - dbsnp_index:
-        type: file
-        description: The index of the dbsnp vcf file
-        pattern: "*.vcf.gz.tbi"
+        description: IEDB alignment file
+        pattern: "iedb_alignments_*.txt"
+
 output:
-  - pileup:
+  - annotated_output:
       - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1', single_end:false ]`
+      - "*_annotated.json":
           type: file
-          description: The pileup file
-          pattern: "*.snp_pileup.gz"
-      - "*.snp_pileup.gz":
-          type: file
-          description: The pileup file
-          pattern: "*.snp_pileup.gz"
+          description: Output containing neoantigen quality scores
+          pattern: "*_annotated.json"
   - versions:
       - versions.yml:
           type: file
