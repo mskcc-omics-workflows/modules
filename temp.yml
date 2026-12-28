@@ -1,77 +1,47 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/meta-schema.json
-name: "netmhcpan4"
-description: Predicts binding of neoantigen peptides
+name: "neoantigenutils_formatnetmhcpan"
+description:
+  Takes the standard out of netmhcpan tools and converts them to a tsv
+  for downstream processing
 keywords:
-  - immune
-  - netmhcpan
-  - genomics
+  - neoantigen
+  - tsv
+  - peptides
+  - netmhc
 tools:
-  - "netmhcpan":
-      description:
-        " Runs netMHCpan and outputs tsvs and STDout for mutated and wild
-        type neoantigens"
-      homepage: "https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/"
-      documentation: "https://services.healthtech.dtu.dk/services/NetMHCpan-4.1/"
-      licence: ["MIT"]
-      identifier: biotools:netmhcpan
+  - neoantigen_utils:
+      description: "Collection of helper scripts for neoantigen processing"
+      documentation: "https://github.com/mskcc-omics-workflows/modules"
+      licence: [""]
+      identifier: ""
 
 input:
-  # Only when we have meta
   - - meta:
         type: map
         description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'sample1', single_end:false ]`
-    - inputFasta:
+          Groovy Map containing sample information.
+          typeMut indicated if a mutated fasta was used
+          fromStab indicates if the output was from netmhcstabpan
+          e.g. `[ id:'sample1', typeMut: false, fromStab: false ]`
+    - netmhcPanOutput:
         type: file
         description:
-          Multifasta containing Mutated peptides or Wildtype peptides generated
-          from generatemutfasta
-        pattern: "*.{fa}"
-    - inputSVFasta:
-        type: file
-        description:
-          Multifasta containing Mutated peptides or Wildtype peptides from
-          NeoSV
-        pattern: "*.{fa}"
-    - hlaString:
-        type: string
-        description:
-          HLA string formatted by generatehlastring.  Typically a comma separated
-          string of HLAs.
-    - inputType:
-        type: string
-        description:
-          Allows netmhcpan to run in parallel. Should be 'MUT' or 'WT', it
-          will kick off two jobs. make a channel.Of('MUT','WT') outside the module as
-          an input. Running them in series is kicked off by putting in anything other
-          than MUT or WT.
-        pattern: "WT,MUT"
+          STDOUT file of netMHCstabpan or netMHC runs for MUT and WT.  A poorly formated
+          file of neoantigens.
+        pattern: "*.WT.*.output,*.MUT.*.output"
 output:
-  #Only when we have meta
-  - xls:
-      - output_meta:
+  - netMHCpanreformatted:
+      - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'sample1', single_end:false ]`
-      - "*.xls":
+      - "*.tsv":
           type: file
-          description: XLS file of netMHC. A poorly formated file of neoantigens. This contains the MUT or WT antigens
-          pattern: "*.WT.xls,*.MUT.xls"
-  - netmhcpanoutput:
-      - output_meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-          pattern: "*.WT.netmhcpan.output,*.MUT.netmhcpan.output"
-      - "*.netmhcpan.output":
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-          pattern: "*.WT.netmhcpan.output,*.MUT.netmhcpan.output"
+          description:
+            A reformatted file of neoantigens and their binding affinities
+            output by netmhcpan or netmhcstabpan.  This contains the wild type antigens
+          pattern: "*.{tsv}"
   - versions:
       - versions.yml:
           type: file
