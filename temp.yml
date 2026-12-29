@@ -1,78 +1,39 @@
-name: "hlahd"
-description: |
-  HLA typing from paired-end FASTQ reads using HLA-HD.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "genome_nexus"
 
-  Options:
-    - `ext.args2` sets HLA-HD `-m`, the minimum read LENGTH (default 100).
-      Reads shorter than this are discarded; a value above the input read
-      length drops every read. It is not a read count or quality threshold.
-    - `ext.args` is appended to the hlahd.sh command line.
-
-  Input FASTQ read names must NOT carry `/1` `/2` suffixes (e.g. from
-  `samtools fastq -N`): HLA-HD pairs mates by read name, and suffixed names
-  break pairing and produce false allele calls.
+description: Subworkflow to perform conversion of VCF to MAF and annotation of said MAF file.
 keywords:
-  - HLA
-  - immunology
-  - typing
-  - genomics
-tools:
-  - "hlahd":
-      description:
-        "HLA-HD (HLA typing from High-quality Dictionary) performs HLA typing
-        from paired-end FASTQ reads using bowtie2 alignment against HLA allele dictionaries."
-      homepage: "https://w3.genome.med.kyoto-u.ac.jp/HLA-HD/"
-      documentation: "https://w3.genome.med.kyoto-u.ac.jp/HLA-HD/"
-      licence:
-        - "ACADEMIC SOFTWARE LICENSE"
-      identifier: ""
+  - annotate
+  - convert
+  - vcf
+  - maf
+  - genome_nexus
+
+components:
+  - genomenexus/vcf2maf
+  - genomenexus/annotationpipeline
+
 input:
-  - - meta:
-        type: map
-        description: |
-          Groovy Map containing sample information
-          e.g. `[ id:'sample1', single_end:false ]`
-    - fastq_1:
-        type: file
-        description: First read of paired-end FASTQ input
-        pattern: "*.{fastq,fastq.gz,fq,fq.gz}"
-        ontologies:
-          - edam: http://edamontology.org/format_1930
-    - fastq_2:
-        type: file
-        description: Second read of paired-end FASTQ input
-        pattern: "*.{fastq,fastq.gz,fq,fq.gz}"
-        ontologies:
-          - edam: http://edamontology.org/format_1930
+  - ch_vcf:
+      type: file
+      description: |
+        The input channel containing the input VCF file
+        Structure: [ val(meta), path(vcf) ]
+
 output:
-  - result:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "${prefix}/result/${prefix}_final.result.txt":
-          type: file
-          description: Final HLA typing result file containing best-call alleles for all loci
-          pattern: "**/result/*_final.result.txt"
-  - result_per_locus:
-      - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1', single_end:false ]`
-      - "${prefix}/result/${prefix}_*.est.txt":
-          type: file
-          description: Per-locus HLA estimation files (one file per HLA gene)
-          pattern: "**/result/*_*.est.txt"
+  - maf:
+      type: file
+      description: |
+        channel containing output converted and annotated MAF file
+        Structure: [ val(meta), path(maf) ]
+
   - versions:
-      - versions.yml:
-          type: file
-          description: File containing software versions
-          pattern: "versions.yml"
-          ontologies:
-            - edam: http://edamontology.org/format_3750
+      type: file
+      description: |
+        File containing software versions
+        Structure: [ path(versions.yml) ]
+      pattern: "versions.yml"
 authors:
-  - "@johnoooh"
+  - "@rnaidu"
 maintainers:
-  - "@johnoooh"
+  - "@rnaidu"
