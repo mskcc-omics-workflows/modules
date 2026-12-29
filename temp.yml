@@ -1,13 +1,24 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
-name: "gbcmsrs_normalize"
-description:
-  Normalize variants (left-align and validate REF against the reference
-  genome) without counting, using gbcms
+name: "gbcmsrs_rna"
+description: |
+  Count alleles in RNA-seq BAMs at known variant sites with transcriptome-aware
+  filtering using gbcms.
+
+  Note: gbcms's read filters (--filter-duplicates/-secondary/-supplementary/-qc-failed)
+  default to ON. A pipeline that maps its own boolean params into ext.args must emit the
+  explicit --no-filter-x form when off, or the filter silently stays on since omitting
+  the flag just falls back to the CLI default. On Nextflow >=26.04 (strict parser), CLI
+  param overrides arrive as Strings, so `params.x ? 'a' : 'b'` sees "false" as truthy.
+  Example ext.args mapping:
+
+  ext.args = { [
+      params.filter_qc_failed.toString() == 'true' ? '--filter-qc-failed' : '--no-filter-qc-failed',
+  ].join(' ') }
 keywords:
-  - normalize
+  - basecount
+  - genotyping
+  - rna
   - variants
-  - vcf
-  - maf
 tools:
   - "gbcms":
       description:
@@ -30,6 +41,23 @@ input:
         description: Input variant file in VCF or MAF format
         pattern: "*.{vcf,maf}"
         ontologies: []
+    - sample_names:
+        type: string
+        description:
+          List of sample names, parallel to `bams`, used to label each BAM
+          via `--bam <name>:<path>`. Without an explicit name, gbcms falls
+          back to the staged file's stem, which is usually not the desired
+          sample id.
+    - bams:
+        type: file
+        description: One or more indexed RNA-seq BAM/CRAM files to count alleles in
+        pattern: "*.{bam,cram}"
+        ontologies: []
+    - bais:
+        type: file
+        description: Index file(s) for the input BAM/CRAM file(s)
+        pattern: "*.{bai,crai}"
+        ontologies: []
   - - fasta:
         type: file
         description: Reference genome FASTA file
@@ -40,19 +68,41 @@ input:
         description: Index of the reference genome FASTA file
         pattern: "*.fai"
         ontologies: []
+  - - gtf:
+        type: file
+        description:
+          Optional GTF annotation file (Ensembl/GENCODE) enabling exon boundary
+          and splice junction awareness. Pass an empty list (`[]`) to omit.
+        pattern: "*.gtf"
+        ontologies: []
+  - - rna_editing_db:
+        type: file
+        description:
+          Optional REDIportal TABLE1 file of known A-to-I RNA editing sites.
+          Pass an empty list (`[]`) to omit.
+        pattern: "*.{txt,txt.gz}"
+        ontologies: []
+  - - gtf_cache:
+        type: directory
+        description:
+          Optional prebuilt GTF index cache directory, as produced by
+          GBCMSRS_BUILDGTFCACHE.out.cache_dir, avoiding a re-parse of the GTF
+          for this sample. Pass an empty list (`[]`) to omit. Wiring the two
+          modules together is a subworkflow-level concern.
+        pattern: "gbcms_gtf_cache"
 output:
-  - normalized:
+  - variant_file:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test' ]`
-      - "*.normalized.tsv":
+      - "gbcms_out/*.{vcf,maf}":
           type: file
-          description: TSV file with original and left-aligned/normalized variant coordinates
-          pattern: "*.normalized.tsv"
-          ontologies:
-            - edam: http://edamontology.org/format_3475 # TSV
+          description:
+            Variant file annotated with transcript-aware allele counts and
+            RNA editing flags
+          pattern: "gbcms_out/*.{vcf,maf}"
   - versions:
       - versions.yml:
           type: file
