@@ -2,7 +2,7 @@
     "neoantigenediting_computefitness - json - stub": {
         "content": [
             [
-                "versions.yml:md5,b2f0e6179131a713c93afa9a4acf2330"
+                "versions.yml:md5,c681ff7bf9931e9e31e1bf1df3b5d3af"
             ],
             {
                 "0": [
@@ -15,7 +15,7 @@
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,b2f0e6179131a713c93afa9a4acf2330"
+                    "versions.yml:md5,c681ff7bf9931e9e31e1bf1df3b5d3af"
                 ],
                 "annotated_output": [
                     [
@@ -27,7 +27,7 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,b2f0e6179131a713c93afa9a4acf2330"
+                    "versions.yml:md5,c681ff7bf9931e9e31e1bf1df3b5d3af"
                 ]
             }
         ],
@@ -40,7 +40,7 @@
     "neoantigenediting_computefitness - json": {
         "content": [
             [
-                "versions.yml:md5,b2f0e6179131a713c93afa9a4acf2330"
+                "versions.yml:md5,c681ff7bf9931e9e31e1bf1df3b5d3af"
             ],
             "3_OLTS_primary_tumor_annotated.json"
         ],

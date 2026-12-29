@@ -2,7 +2,7 @@
     "neoantigenediting_aligntoiedb - json - stub": {
         "content": [
             [
-                "versions.yml:md5,7b9f002bbba367b73f0a5f713c40d927"
+                "versions.yml:md5,2a40f89ec0b0d7964a77dd40298057fe"
             ],
             {
                 "0": [
@@ -15,7 +15,7 @@
                     ]
                 ],
                 "1": [
-                    "versions.yml:md5,7b9f002bbba367b73f0a5f713c40d927"
+                    "versions.yml:md5,2a40f89ec0b0d7964a77dd40298057fe"
                 ],
                 "iedb_alignment": [
                     [
@@ -27,7 +27,7 @@
                     ]
                 ],
                 "versions": [
-                    "versions.yml:md5,7b9f002bbba367b73f0a5f713c40d927"
+                    "versions.yml:md5,2a40f89ec0b0d7964a77dd40298057fe"
                 ]
             }
         ],
@@ -40,7 +40,7 @@
     "neoantigenediting_aligntoiedb - json": {
         "content": [
             [
-                "versions.yml:md5,7b9f002bbba367b73f0a5f713c40d927"
+                "versions.yml:md5,2a40f89ec0b0d7964a77dd40298057fe"
             ],
             "iedb_alignments_3-OLTS.txt"
         ],
