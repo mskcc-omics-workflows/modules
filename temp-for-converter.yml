@@ -1,31 +1,38 @@
-name: genome_nexus
-description: Subworkflow to perform conversion of VCF to MAF and annotation of said
-  MAF file.
+name: phylowgs
+description: Application for inferring subclonal composition and evolution from whole-genome
+  and exome sequencing data
 keywords:
-- annotate
-- convert
-- vcf
-- maf
-- genome_nexus
+- CNVs
+- FACETs
+- mutations
+- clones
 components:
-- genomenexus/vcf2maf
-- genomenexus/annotationpipeline
+- phylowgs/createinput
+- phylowgs/parsecnvs
+- phylowgs/multievolve
+- phylowgs/writeresults
 input:
-- ch_vcf:
+- ch_input_maf_and_genelevel:
     type: file
-    description: 'The input channel containing the input VCF file
+    description: 'The input channel containing the maf and FACETS genelevel files
 
-      Structure: [ val(meta), path(vcf) ]
+      Structure: [ val(meta), path(maf), path(genelevel) ]
 
       '
+    pattern: '*.{maf/txt}'
 output:
-- maf:
+- summ:
     type: file
-    description: 'channel containing output converted and annotated MAF file
-
-      Structure: [ val(meta), path(maf) ]
-
-      '
+    description: Output file for JSON-formatted tree summaries
+    pattern: '*.summ.json.gz'
+- muts:
+    type: file
+    description: Output file for JSON-formatted list of mutations
+    pattern: '*.muts.json.gz'
+- mutass:
+    type: file
+    description: Output file for JSON-formatted list of SSMs and CNVs
+    pattern: '*.mutass.zip'
 - versions:
     type: file
     description: 'File containing software versions
@@ -35,6 +42,6 @@ output:
       '
     pattern: versions.yml
 authors:
-- '@rnaidu'
+- '@nikhil'
 maintainers:
-- '@rnaidu'
+- '@nikhil'
