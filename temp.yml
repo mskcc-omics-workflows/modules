@@ -1,23 +1,13 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/modules/yaml-schema.json
-name: "gbcmsrs_dna"
-description: |
-  Count alleles in cfDNA/somatic DNA BAMs at known variant sites using gbcms.
-
-  Note: gbcms's read filters (--filter-duplicates/-secondary/-supplementary/-qc-failed)
-  default to ON. A pipeline that maps its own boolean params into ext.args must emit the
-  explicit --no-filter-x form when off, or the filter silently stays on since omitting
-  the flag just falls back to the CLI default. On Nextflow >=26.04 (strict parser), CLI
-  param overrides arrive as Strings, so `params.x ? 'a' : 'b'` sees "false" as truthy.
-  Example ext.args mapping:
-
-  ext.args = { [
-      params.filter_qc_failed.toString() == 'true' ? '--filter-qc-failed' : '--no-filter-qc-failed',
-  ].join(' ') }
+name: "gbcmsrs_normalize"
+description:
+  Normalize variants (left-align and validate REF against the reference
+  genome) without counting, using gbcms
 keywords:
-  - basecount
-  - genotyping
-  - dna
+  - normalize
   - variants
+  - vcf
+  - maf
 tools:
   - "gbcms":
       description:
@@ -40,23 +30,6 @@ input:
         description: Input variant file in VCF or MAF format
         pattern: "*.{vcf,maf}"
         ontologies: []
-    - sample_names:
-        type: string
-        description:
-          List of sample names, parallel to `bams`, used to label each BAM
-          via `--bam <name>:<path>`. Without an explicit name, gbcms falls
-          back to the staged file's stem, which is usually not the desired
-          sample id.
-    - bams:
-        type: file
-        description: One or more indexed BAM/CRAM files to count alleles in
-        pattern: "*.{bam,cram}"
-        ontologies: []
-    - bais:
-        type: file
-        description: Index file(s) for the input BAM/CRAM file(s)
-        pattern: "*.{bai,crai}"
-        ontologies: []
   - - fasta:
         type: file
         description: Reference genome FASTA file
@@ -68,18 +41,18 @@ input:
         pattern: "*.fai"
         ontologies: []
 output:
-  - variant_file:
+  - normalized:
       - meta:
           type: map
           description: |
             Groovy Map containing sample information
             e.g. `[ id:'test' ]`
-      - "gbcms_out/*.{vcf,maf}":
+      - "*.normalized.tsv":
           type: file
-          description:
-            Variant file annotated with allele counts, strand information,
-            and statistical annotations
-          pattern: "gbcms_out/*.{vcf,maf}"
+          description: TSV file with original and left-aligned/normalized variant coordinates
+          pattern: "*.normalized.tsv"
+          ontologies:
+            - edam: http://edamontology.org/format_3475 # TSV
   - versions:
       - versions.yml:
           type: file
