@@ -39,7 +39,6 @@ process NEOANTIGENEDITING_ALIGNTOIEDB {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-
     touch iedb_alignments_example.txt
 
     cat <<-END_VERSIONS > versions.yml
