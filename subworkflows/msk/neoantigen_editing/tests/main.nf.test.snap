@@ -2,8 +2,8 @@
     "neoantigen_editing - json - stub": {
         "content": [
             [
-                "versions.yml:md5,7cb7464dac5e057bc823d50e47b95e6c",
-                "versions.yml:md5,f3a52d98ff80f34f271f81f291a993be"
+                "versions.yml:md5,7d037dfae9ed6e2878e32bd736bfa5d1",
+                "versions.yml:md5,8c6e9940feb41217e6780504db4156a2"
             ],
             "test_annotated.json"
         ],
@@ -16,8 +16,8 @@
     "neoantigen_editing - json": {
         "content": [
             [
-                "versions.yml:md5,7cb7464dac5e057bc823d50e47b95e6c",
-                "versions.yml:md5,f3a52d98ff80f34f271f81f291a993be"
+                "versions.yml:md5,7d037dfae9ed6e2878e32bd736bfa5d1",
+                "versions.yml:md5,8c6e9940feb41217e6780504db4156a2"
             ],
             "3_OLTS_primary_tumor_annotated.json"
         ],
