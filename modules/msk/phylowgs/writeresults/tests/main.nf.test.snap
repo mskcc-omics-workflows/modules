@@ -2,7 +2,7 @@
     "phylowgs_writeresults - zip - stub": {
         "content": [
             [
-                "versions.yml:md5,8086e5f53a405f7cf81f7743d1721ea5"
+                "versions.yml:md5,aed896d6a7e972e726a6f42c8665e313"
             ],
             "test.summ.json.gz",
             "test.muts.json.gz",
@@ -17,7 +17,7 @@
     "phylowgs_writeresults - zip": {
         "content": [
             [
-                "versions.yml:md5,8086e5f53a405f7cf81f7743d1721ea5"
+                "versions.yml:md5,aed896d6a7e972e726a6f42c8665e313"
             ],
             "test.summ.json.gz",
             "test.muts.json.gz",
