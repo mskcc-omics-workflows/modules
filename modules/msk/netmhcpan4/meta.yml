@@ -83,3 +83,7 @@ authors:
 maintainers:
   - "@johnoooh"
   - "@nikhil"
+
+# Optional configuration (not a channel input):
+#   ext.peptide_lengths - comma-separated peptide lengths passed to -l (default '9,10'),
+#   e.g. in conf/modules.config:  withName: '.*:NETMHC.*' { ext.peptide_lengths = params.peptide_lengths }
