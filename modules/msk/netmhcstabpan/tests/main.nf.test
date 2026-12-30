@@ -130,6 +130,41 @@ nextflow_process {
     }
 
 
+    test("netmhcstabpan - MUT - ext.peptide_lengths 9 gives 9-mers only") {
+
+        config "./len9.config"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test', single_end:false ], // meta map
+                    file(params.test_data_mskcc['neoantigen']['MUT_sequence_fa'], checkIfExists: true),
+                    [],
+                    "HLA-A24:02,HLA-A24:02,HLA-B39:01,HLA-B39:01,HLA-C07:01,HLA-C06:02",
+                    "MUT"
+                    ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                {
+                    // data rows: "<pos> HLA-xxx <peptide> ..."; peptide is the 3rd column
+                    def peptides = path(process.out.netmhcstabpanoutput[0][1]).readLines()
+                        .collect { it.trim().split(/\s+/) }
+                        .findAll { it.size() > 3 && it[0] ==~ /\d+/ && it[1].startsWith('HLA-') }
+                        .collect { it[2] }
+                    assert peptides.size() > 0           // guard against a vacuous pass
+                    assert peptides.every { it.length() == 9 }
+                }
+            )
+        }
+
+    }
+
     test("netmhcstabpan - xls,output,fa - stub") {
 
         options "-stub"

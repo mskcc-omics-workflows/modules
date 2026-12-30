@@ -22,6 +22,7 @@ process NETMHCPAN4 {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def hla = hlaString.trim()
+    def peptide_lengths = task.ext.peptide_lengths ?: '9,10'  // comma-separated list passed to -l
     output_meta = meta.clone()
     output_meta.typeMut = inputType == "MUT" ? true : false
     output_meta.fromStab = false
@@ -42,7 +43,7 @@ process NETMHCPAN4 {
     -BA 1 \
     -f combined_input.fa \
     -a ${hla} \
-    -l 9,10 \
+    -l ${peptide_lengths} \
     -inptype 0 \
     -xls \
     ${args} \
